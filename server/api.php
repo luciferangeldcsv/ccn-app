@@ -1019,24 +1019,44 @@ switch ($r) {
       if (isset($old['people'][$k]['area']) && is_string($old['people'][$k]['area'])) { $row['area'] = $old['people'][$k]['area']; $alan++; }
       $people[$k] = $row; $gelen += count($row['days']);
     }
+    // önceki günleri koru: yeni listenin ilk gününden önceki günler eski yayından alınır (bugün ve geçmiş kaybolmasın)
+    $korunan = 0; $yeniAnahtar = array_keys($people); $yeniKisi = count($people);
+    if (!empty(body()['eskiGunKoru'])) {
+      $ilk = null; foreach ($people as $p) foreach (array_keys($p['days']) as $d) if ($ilk === null || $d < $ilk) $ilk = $d;
+      if ($ilk) foreach (($old['people'] ?? []) as $k => $op) {
+        $eskiGun = array_filter((array)($op['days'] ?? []), fn($d) => $d < $ilk, ARRAY_FILTER_USE_KEY); if (!$eskiGun) continue;
+        if (isset($people[$k])) $people[$k]['days'] = $eskiGun + $people[$k]['days'];
+        else $people[$k] = ['name' => (string)($op['name'] ?? $k), 'group' => (string)($op['group'] ?? ''), 'days' => $eskiGun] + (isset($op['area']) && is_string($op['area']) ? ['area' => $op['area']] : []);
+        $korunan += count($eskiGun);
+      }
+    }
+    $gelen += $korunan;
     [$data, $cnt, $min, $max] = clean_roster(['people' => $people, 'rules' => $old['rules'] ?? [], 'settings' => $old['settings'] ?? []]);
     $kalan = 0; $gruplar = ['1' => 0, '2' => 0, '3' => 0, '' => 0];
     foreach ($data['people'] as $p) { $kalan += count($p['days']); $gruplar[$p['group']] = ($gruplar[$p['group']] ?? 0) + 1; }
     $eski = $old ? count($old['people'] ?? []) : 0; $cikan = 0;
-    foreach (array_keys($old['people'] ?? []) as $k) if (!isset($data['people'][$k])) $cikan++;
+    $yeniSet = array_flip($yeniAnahtar); foreach (array_keys($old['people'] ?? []) as $k) if (!isset($yeniSet[$k])) $cikan++;
     $ozet = ['kisi' => $cnt, 'from' => $min, 'to' => $max, 'gruplar' => $gruplar, 'hucre' => $kalan, 'atlananHucre' => $gelen - $kalan,
-      'eskiKisi' => $eski, 'cikanKisi' => $cikan, 'alanTasindi' => $alan, 'tekrar' => $tekrar];
+      'eskiKisi' => $eski, 'cikanKisi' => $cikan, 'alanTasindi' => $alan, 'tekrar' => $tekrar, 'korunanGun' => $korunan, 'yeniKisi' => $yeniKisi];
     if (!empty(body()['kontrol'])) ok(['onizleme' => true] + $ozet);
     db()->prepare('INSERT INTO rosters (data, note, people, range_from, range_to, published_by, published_name, published_at) VALUES (?,?,?,?,?,?,?,?)')
-      ->execute([json_encode($data, JSON_UNESCAPED_UNICODE), 'İçe aktarıldı (duyurusuz)', $cnt, $min, $max, $u['id'], shown_name($u), now()]);
+      ->execute([json_encode($data, JSON_UNESCAPED_UNICODE), is_array(body()['duyuru'] ?? null) ? 'İçe aktarıldı (duyurulu)' : 'İçe aktarıldı (duyurusuz)', $cnt, $min, $max, $u['id'], shown_name($u), now()]);
     $id = (int)db()->lastInsertId();
     db()->prepare('DELETE FROM rosters WHERE id < ?')->execute([$id - 30]);
     db()->prepare("DELETE FROM meta WHERE k = 'taslak'")->execute();
     meta_set('taslak_surum', (string)((int)(meta_get('taslak_surum') ?? 0) + 1));
     $silinen = 0;
     if (!empty(body()['eskileriSil'])) { $st = db()->prepare('DELETE FROM rosters WHERE id < ?'); $st->execute([$id]); $silinen = $st->rowCount(); } // önceki tüm yayınlar
-    audit($u, 'liste-yayinlandi', "$cnt kişi, " . tr_date($min) . ' – ' . tr_date($max) . ' (içe aktarma, duyurusuz' . ($silinen ? ", $silinen eski yayın silindi" : '') . ')');
-    ok(['id' => $id, 'silinenYayin' => $silinen] + $ozet); // bildirim/duyuru gönderilmez
+    // isteğe bağlı duyuru (+ herkese bildirim)
+    $duyuruId = null; $dy = body()['duyuru'] ?? null;
+    if (is_array($dy) && trim((string)($dy['baslik'] ?? '')) !== '' && trim((string)($dy['metin'] ?? '')) !== '') {
+      $t = mb_substr(trim((string)$dy['baslik']), 0, 160); $m = mb_substr(trim((string)$dy['metin']), 0, 5000);
+      db()->prepare('INSERT INTO announcements (title, body, pinned, hedef, created_by, created_name, created_at) VALUES (?,?,?,?,?,?,?)')->execute([$t, $m, 0, '', $u['id'], shown_name($u), now()]);
+      $duyuruId = (int)db()->lastInsertId();
+      try { notify(null, ['baslik' => 'Duyuru: ' . $t, 'metin' => mb_substr($m, 0, 180), 'url' => './#duyuru', 'etiket' => "duyuru-$duyuruId", 'rozet' => 1], 'duyuru', $u['id']); } catch (Throwable $e) { error_log('ccn push: ' . $e->getMessage()); }
+    }
+    audit($u, 'liste-yayinlandi', "$cnt kişi, " . tr_date($min) . ' – ' . tr_date($max) . ' (içe aktarma, ' . ($duyuruId ? 'duyurulu' : 'duyurusuz') . ($silinen ? ", $silinen eski yayın silindi" : '') . ')');
+    ok(['id' => $id, 'silinenYayin' => $silinen, 'duyuruId' => $duyuruId] + $ozet);
   }
 
   // ---------- Luci: uygulama içi sohbet asistanı (Gemini) ----------
