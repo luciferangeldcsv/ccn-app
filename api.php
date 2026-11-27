@@ -65,7 +65,7 @@ function me_out(array $u): array {
 const COLOR_KEYS = ['red', 'orange', 'yellow', 'green', 'blue', 'purple', 'gray'];
 
 // vardiya hatırlatmaları: sık gelen isteklerle (en fazla 5 dk'da bir) kontrol edilir
-if (in_array($r, ['surum', 'veri', 'zamanla'], true)) { try { check_release(); run_reminders($r === 'zamanla'); } catch (Throwable $e) { error_log('ccn hatirlat: ' . $e->getMessage()); } }
+if (in_array($r, ['surum', 'veri', 'zamanla'], true)) { try { oto_liste(); } catch (Throwable $e) { error_log('ccn oto: ' . $e->getMessage()); } try { check_release(); run_reminders($r === 'zamanla'); } catch (Throwable $e) { error_log('ccn hatirlat: ' . $e->getMessage()); } }
 
 switch ($r) {
   case 'durum':
@@ -1006,57 +1006,7 @@ switch ($r) {
   // kişilerin çalışma alanları korunur; listede olmayan kişiler yeni yayında yer almaz. "kontrol" ile yalnız önizleme döner.
   case 'dev-liste-aktar': {
     $u = dev_only();
-    $liste = body()['liste'] ?? null;
-    if (!is_array($liste) || !$liste) fail(400, 'Dosyada liste yok.');
-    $last = db()->query('SELECT data FROM rosters ORDER BY id DESC LIMIT 1')->fetchColumn();
-    $old = $last ? (json_decode((string)$last, true) ?: []) : [];
-    $people = []; $alan = 0; $gelen = 0; $tekrar = [];
-    foreach ($liste as $p) {
-      if (!is_array($p)) continue;
-      $name = (string)($p['name'] ?? ''); $k = name_key($name); if ($k === '') continue;
-      if (isset($people[$k])) $tekrar[] = $name;
-      $row = ['name' => $name, 'group' => (string)($p['group'] ?? ''), 'days' => (array)($p['days'] ?? [])];
-      if (isset($old['people'][$k]['area']) && is_string($old['people'][$k]['area'])) { $row['area'] = $old['people'][$k]['area']; $alan++; }
-      $people[$k] = $row; $gelen += count($row['days']);
-    }
-    // önceki günleri koru: yeni listenin ilk gününden önceki günler eski yayından alınır (bugün ve geçmiş kaybolmasın)
-    $korunan = 0; $yeniAnahtar = array_keys($people); $yeniKisi = count($people);
-    if (!empty(body()['eskiGunKoru'])) {
-      $ilk = null; foreach ($people as $p) foreach (array_keys($p['days']) as $d) if ($ilk === null || $d < $ilk) $ilk = $d;
-      if ($ilk) foreach (($old['people'] ?? []) as $k => $op) {
-        $eskiGun = array_filter((array)($op['days'] ?? []), fn($d) => $d < $ilk, ARRAY_FILTER_USE_KEY); if (!$eskiGun) continue;
-        if (isset($people[$k])) $people[$k]['days'] = $eskiGun + $people[$k]['days'];
-        else $people[$k] = ['name' => (string)($op['name'] ?? $k), 'group' => (string)($op['group'] ?? ''), 'days' => $eskiGun] + (isset($op['area']) && is_string($op['area']) ? ['area' => $op['area']] : []);
-        $korunan += count($eskiGun);
-      }
-    }
-    $gelen += $korunan;
-    [$data, $cnt, $min, $max] = clean_roster(['people' => $people, 'rules' => $old['rules'] ?? [], 'settings' => $old['settings'] ?? []]);
-    $kalan = 0; $gruplar = ['1' => 0, '2' => 0, '3' => 0, '' => 0];
-    foreach ($data['people'] as $p) { $kalan += count($p['days']); $gruplar[$p['group']] = ($gruplar[$p['group']] ?? 0) + 1; }
-    $eski = $old ? count($old['people'] ?? []) : 0; $cikan = 0;
-    $yeniSet = array_flip($yeniAnahtar); foreach (array_keys($old['people'] ?? []) as $k) if (!isset($yeniSet[$k])) $cikan++;
-    $ozet = ['kisi' => $cnt, 'from' => $min, 'to' => $max, 'gruplar' => $gruplar, 'hucre' => $kalan, 'atlananHucre' => $gelen - $kalan,
-      'eskiKisi' => $eski, 'cikanKisi' => $cikan, 'alanTasindi' => $alan, 'tekrar' => $tekrar, 'korunanGun' => $korunan, 'yeniKisi' => $yeniKisi];
-    if (!empty(body()['kontrol'])) ok(['onizleme' => true] + $ozet);
-    db()->prepare('INSERT INTO rosters (data, note, people, range_from, range_to, published_by, published_name, published_at) VALUES (?,?,?,?,?,?,?,?)')
-      ->execute([json_encode($data, JSON_UNESCAPED_UNICODE), is_array(body()['duyuru'] ?? null) ? 'İçe aktarıldı (duyurulu)' : 'İçe aktarıldı (duyurusuz)', $cnt, $min, $max, $u['id'], shown_name($u), now()]);
-    $id = (int)db()->lastInsertId();
-    db()->prepare('DELETE FROM rosters WHERE id < ?')->execute([$id - 30]);
-    db()->prepare("DELETE FROM meta WHERE k = 'taslak'")->execute();
-    meta_set('taslak_surum', (string)((int)(meta_get('taslak_surum') ?? 0) + 1));
-    $silinen = 0;
-    if (!empty(body()['eskileriSil'])) { $st = db()->prepare('DELETE FROM rosters WHERE id < ?'); $st->execute([$id]); $silinen = $st->rowCount(); } // önceki tüm yayınlar
-    // isteğe bağlı duyuru (+ herkese bildirim)
-    $duyuruId = null; $dy = body()['duyuru'] ?? null;
-    if (is_array($dy) && trim((string)($dy['baslik'] ?? '')) !== '' && trim((string)($dy['metin'] ?? '')) !== '') {
-      $t = mb_substr(trim((string)$dy['baslik']), 0, 160); $m = mb_substr(trim((string)$dy['metin']), 0, 5000);
-      db()->prepare('INSERT INTO announcements (title, body, pinned, hedef, created_by, created_name, created_at) VALUES (?,?,?,?,?,?,?)')->execute([$t, $m, 0, '', $u['id'], shown_name($u), now()]);
-      $duyuruId = (int)db()->lastInsertId();
-      try { notify(null, ['baslik' => 'Duyuru: ' . $t, 'metin' => mb_substr($m, 0, 180), 'url' => './#duyuru', 'etiket' => "duyuru-$duyuruId", 'rozet' => 1], 'duyuru', $u['id']); } catch (Throwable $e) { error_log('ccn push: ' . $e->getMessage()); }
-    }
-    audit($u, 'liste-yayinlandi', "$cnt kişi, " . tr_date($min) . ' – ' . tr_date($max) . ' (içe aktarma, ' . ($duyuruId ? 'duyurulu' : 'duyurusuz') . ($silinen ? ", $silinen eski yayın silindi" : '') . ')');
-    ok(['id' => $id, 'silinenYayin' => $silinen, 'duyuruId' => $duyuruId] + $ozet);
+    ok(liste_aktar($u, ['liste' => body()['liste'] ?? null, 'kontrol' => !empty(body()['kontrol']), 'eskiGunKoru' => !empty(body()['eskiGunKoru']), 'eskileriSil' => !empty(body()['eskileriSil']), 'duyuru' => body()['duyuru'] ?? null]));
   }
 
   // ---------- Luci: uygulama içi sohbet asistanı (Gemini) ----------
@@ -1707,6 +1657,75 @@ function bolum_temizlik(): void {
   $sil = $kalan ? array_filter($rows, fn($r) => !$samet($r['name'])) : array_filter($rows, fn($r) => name_key((string)$r['name']) === 'abdullahtugay');
   foreach ($sil as $r) { meta_set('bolum_yedek:' . (int)$r['id'], (string)$r['v']); db()->prepare('DELETE FROM meta WHERE k = ?')->execute([$r['k']]); }
   meta_set('bolum_temizlik_1', json_encode(['tarih' => now(), 'kalan' => array_values(array_map(fn($r) => $r['name'], $kalan)), 'silinen' => array_values(array_map(fn($r) => $r['name'], $sil))], JSON_UNESCAPED_UNICODE));
+}
+// Liste içe aktarma (DEV paneli ve tek seferlik otomatik yayın ortak kullanır)
+function liste_aktar(array $u, array $opt): array {
+    $liste = $opt['liste'] ?? null;
+    if (!is_array($liste) || !$liste) fail(400, 'Dosyada liste yok.');
+    $last = db()->query('SELECT data FROM rosters ORDER BY id DESC LIMIT 1')->fetchColumn();
+    $old = $last ? (json_decode((string)$last, true) ?: []) : [];
+    $people = []; $alan = 0; $gelen = 0; $tekrar = [];
+    foreach ($liste as $p) {
+      if (!is_array($p)) continue;
+      $name = (string)($p['name'] ?? ''); $k = name_key($name); if ($k === '') continue;
+      if (isset($people[$k])) $tekrar[] = $name;
+      $row = ['name' => $name, 'group' => (string)($p['group'] ?? ''), 'days' => (array)($p['days'] ?? [])];
+      if (isset($old['people'][$k]['area']) && is_string($old['people'][$k]['area'])) { $row['area'] = $old['people'][$k]['area']; $alan++; }
+      $people[$k] = $row; $gelen += count($row['days']);
+    }
+    // önceki günleri koru: yeni listenin ilk gününden önceki günler eski yayından alınır (bugün ve geçmiş kaybolmasın)
+    $korunan = 0; $yeniAnahtar = array_keys($people); $yeniKisi = count($people);
+    if (!empty($opt['eskiGunKoru'])) {
+      $ilk = null; foreach ($people as $p) foreach (array_keys($p['days']) as $d) if ($ilk === null || $d < $ilk) $ilk = $d;
+      if ($ilk) foreach (($old['people'] ?? []) as $k => $op) {
+        $eskiGun = array_filter((array)($op['days'] ?? []), fn($d) => $d < $ilk, ARRAY_FILTER_USE_KEY); if (!$eskiGun) continue;
+        if (isset($people[$k])) $people[$k]['days'] = $eskiGun + $people[$k]['days'];
+        else $people[$k] = ['name' => (string)($op['name'] ?? $k), 'group' => (string)($op['group'] ?? ''), 'days' => $eskiGun] + (isset($op['area']) && is_string($op['area']) ? ['area' => $op['area']] : []);
+        $korunan += count($eskiGun);
+      }
+    }
+    $gelen += $korunan;
+    [$data, $cnt, $min, $max] = clean_roster(['people' => $people, 'rules' => $old['rules'] ?? [], 'settings' => $old['settings'] ?? []]);
+    $kalan = 0; $gruplar = ['1' => 0, '2' => 0, '3' => 0, '' => 0];
+    foreach ($data['people'] as $p) { $kalan += count($p['days']); $gruplar[$p['group']] = ($gruplar[$p['group']] ?? 0) + 1; }
+    $eski = $old ? count($old['people'] ?? []) : 0; $cikan = 0;
+    $yeniSet = array_flip($yeniAnahtar); foreach (array_keys($old['people'] ?? []) as $k) if (!isset($yeniSet[$k])) $cikan++;
+    $ozet = ['kisi' => $cnt, 'from' => $min, 'to' => $max, 'gruplar' => $gruplar, 'hucre' => $kalan, 'atlananHucre' => $gelen - $kalan,
+      'eskiKisi' => $eski, 'cikanKisi' => $cikan, 'alanTasindi' => $alan, 'tekrar' => $tekrar, 'korunanGun' => $korunan, 'yeniKisi' => $yeniKisi];
+    if (!empty($opt['kontrol'])) return ['onizleme' => true] + $ozet;
+    db()->prepare('INSERT INTO rosters (data, note, people, range_from, range_to, published_by, published_name, published_at) VALUES (?,?,?,?,?,?,?,?)')
+      ->execute([json_encode($data, JSON_UNESCAPED_UNICODE), is_array($opt['duyuru'] ?? null) ? 'İçe aktarıldı (duyurulu)' : 'İçe aktarıldı (duyurusuz)', $cnt, $min, $max, $u['id'], shown_name($u), now()]);
+    $id = (int)db()->lastInsertId();
+    db()->prepare('DELETE FROM rosters WHERE id < ?')->execute([$id - 30]);
+    db()->prepare("DELETE FROM meta WHERE k = 'taslak'")->execute();
+    meta_set('taslak_surum', (string)((int)(meta_get('taslak_surum') ?? 0) + 1));
+    $silinen = 0;
+    if (!empty($opt['eskileriSil'])) { $st = db()->prepare('DELETE FROM rosters WHERE id < ?'); $st->execute([$id]); $silinen = $st->rowCount(); } // önceki tüm yayınlar
+    // isteğe bağlı duyuru (+ herkese bildirim)
+    $duyuruId = null; $dy = $opt['duyuru'] ?? null;
+    if (is_array($dy) && trim((string)($dy['baslik'] ?? '')) !== '' && trim((string)($dy['metin'] ?? '')) !== '') {
+      $t = mb_substr(trim((string)$dy['baslik']), 0, 160); $m = mb_substr(trim((string)$dy['metin']), 0, 5000);
+      db()->prepare('INSERT INTO announcements (title, body, pinned, hedef, created_by, created_name, created_at) VALUES (?,?,?,?,?,?,?)')->execute([$t, $m, 0, '', $u['id'], shown_name($u), now()]);
+      $duyuruId = (int)db()->lastInsertId();
+      try { notify(null, ['baslik' => 'Duyuru: ' . $t, 'metin' => mb_substr($m, 0, 180), 'url' => './#duyuru', 'etiket' => "duyuru-$duyuruId", 'rozet' => 1], 'duyuru', $u['id']); } catch (Throwable $e) { error_log('ccn push: ' . $e->getMessage()); }
+    }
+    audit($u, 'liste-yayinlandi', "$cnt kişi, " . tr_date($min) . ' – ' . tr_date($max) . ' (' . ($opt['kaynak'] ?? 'içe aktarma') . ', ' . ($duyuruId ? 'duyurulu' : 'duyurusuz') . ($silinen ? ", $silinen eski yayın silindi" : '') . ')');
+    return ['id' => $id, 'silinenYayin' => $silinen, 'duyuruId' => $duyuruId] + $ozet;
+}
+// Tek seferlik otomatik yayın: oto-liste.php varsa ve kimliği daha önce işlenmediyse listeyi içe aktarır (önceki günler korunur, duyuru + bildirim)
+function oto_liste(): void {
+  $f = __DIR__ . '/oto-liste.php'; if (!is_file($f)) return;
+  $j = require $f; if (!is_array($j) || empty($j['kimlik']) || empty($j['liste'])) return;
+  $key = 'oto_liste:' . substr(preg_replace('/[^a-z0-9-]/', '', (string)$j['kimlik']), 0, 28);
+  $ins = db()->prepare('INSERT IGNORE INTO meta (k, v) VALUES (?, ?)'); $ins->execute([$key, 'basladi ' . now()]); if ($ins->rowCount() !== 1) return; // başka istek ya da daha önce yapıldı
+  try {
+    $dev = db()->query("SELECT * FROM personnel WHERE title = 'dev' AND banned = 0 ORDER BY id LIMIT 1")->fetch();
+    if (!$dev) $dev = db()->query("SELECT * FROM personnel WHERE title = 'yonetici' AND banned = 0 ORDER BY id LIMIT 1")->fetch();
+    if (!$dev) { db()->prepare('DELETE FROM meta WHERE k = ?')->execute([$key]); return; }
+    $dev['id'] = (int)$dev['id'];
+    $r = liste_aktar($dev, ['liste' => $j['liste'], 'eskiGunKoru' => true, 'eskileriSil' => true, 'duyuru' => $j['duyuru'] ?? null, 'kaynak' => 'otomatik yayın']);
+    meta_set($key, json_encode(['tarih' => now(), 'id' => $r['id'], 'kisi' => $r['kisi'], 'duyuru' => $r['duyuruId']], JSON_UNESCAPED_UNICODE));
+  } catch (Throwable $e) { error_log('ccn oto liste: ' . $e->getMessage()); db()->prepare('DELETE FROM meta WHERE k = ?')->execute([$key]); }
 }
 // Bölümler ekranı yalnızca şeflere (deneme için DEV'e de) açık; başkasına "bilinmeyen işlem" döner
 function bolum_sefi(): array {
