@@ -291,16 +291,19 @@ async function yay() {
   M('<p class="mut">Yükleniyor…</p>'); let d; try { d = await api('dev-yayinlar'); } catch (e) { return fail(e); }
   const tr = (s) => s ? s.split('-').reverse().join('.') : '';
   M(`<div class="top"><h2>Yayın geçmişi · ${d.yayinlar.length}</h2></div>
-    <div class="card"><h3>Liste içe aktar (duyurusuz)</h3>
-      <p class="mut" style="margin:0 0 8px">Hazır liste dosyasını (.json) seç: önce ne değişeceği gösterilir, onaylarsan yeni liste <b>duyuru ve bildirim gönderilmeden</b> yayınlanır. Eski listenin yerine geçer; çalışma saatleri ve kişilerin çalışma alanları korunur. Gerekirse aşağıdaki geçmişten eski yayın görülebilir.</p>
-      <div class="filters"><input type="file" id="ia-f" accept=".json,application/json"><label style="display:flex;gap:6px;align-items:center"><input type="checkbox" id="ia-sil" checked> Eski tüm yayınları sil</label></div><div id="ia-out" class="mut"></div></div>
+    <div class="card"><h3>Liste içe aktar</h3>
+      <p class="mut" style="margin:0 0 8px">Hazır liste dosyasını (.json) seç: önce ne değişeceği gösterilir, onaylarsan yeni liste yayınlanır. Çalışma saatleri ve kişilerin çalışma alanları korunur. Duyuru seçilmezse duyuru ve bildirim gönderilmez.</p>
+      <div class="filters"><input type="file" id="ia-f" accept=".json,application/json"><label style="display:flex;gap:6px;align-items:center"><input type="checkbox" id="ia-koru" checked> Önceki günleri koru (yeni listenin başlangıcından önceki günler kalır)</label><label style="display:flex;gap:6px;align-items:center"><input type="checkbox" id="ia-sil" checked> Eski yayın kayıtlarını sil</label></div>
+      <div class="filters" style="margin-top:8px"><label style="display:flex;gap:6px;align-items:center"><input type="checkbox" id="ia-dy"> Duyuru da gönder</label><input id="ia-dyb" maxlength="160" placeholder="Duyuru başlığı" style="flex:1;min-width:200px"></div>
+      <textarea id="ia-dym" rows="3" maxlength="5000" placeholder="Duyuru metni" style="width:100%;margin-top:6px"></textarea>
+      <div id="ia-out" class="mut"></div></div>
     <div class="tw"><table><thead><tr><th>#</th><th>Yayınlayan</th><th>Tarih</th><th>Kişi</th><th>Liste aralığı</th><th></th></tr></thead><tbody>
     ${d.yayinlar.map((y) => `<tr><td>${y.id}</td><td>${esc(y.kim)}</td><td class="nw">${when(y.tarih)}</td><td>${y.kisi}</td><td class="nw">${tr(y.aralik[0])} – ${tr(y.aralik[1])}</td><td><button class="btn sm" data-yay="${y.id}">Listeyi aç</button></td></tr>`).join('') || '<tr><td colspan="6" class="mut">Yayın yok</td></tr>'}</tbody></table></div>`);
   // içe aktarma: dosya → önizleme → onay → duyurusuz yayın
   let iaListe = null;
   const iaOzet = (r) => `<b>${r.kisi} kişi</b> · ${tr(r.from)} – ${tr(r.to)} · 1. vardiya ${r.gruplar['1'] || 0}, 2. vardiya ${r.gruplar['2'] || 0}, 3. vardiya ${r.gruplar['3'] || 0}${r.gruplar[''] ? ', vardiyasız ' + r.gruplar[''] : ''} · ${r.hucre} gün kaydı`
     + (r.atlananHucre ? ` · <span style="color:var(--red,#e5484d)">${r.atlananHucre} geçersiz kod atlandı</span>` : '')
-    + `<br>Şu anki yayında ${r.eskiKisi} kişi var; ${r.cikanKisi} kişi yeni listede yok (listeden çıkar). ${r.alanTasindi} kişinin çalışma alanı korunur.`
+    + `<br>Yeni dosyada ${r.yeniKisi ?? r.kisi} kişi. Şu anki yayında ${r.eskiKisi} kişi var; ${r.cikanKisi} kişi yeni listede yok${r.korunanGun ? ' (önceki günleri korunur, yeni dönemde görünmezler)' : ' (listeden çıkar)'}. ${r.alanTasindi} kişinin çalışma alanı korunur.`
     + (r.tekrar && r.tekrar.length ? `<br><span style="color:var(--red,#e5484d)">Aynı isim iki kez: ${r.tekrar.map(esc).join(', ')}</span>` : '');
   $('#ia-f').addEventListener('change', async (ev) => {
     const out = $('#ia-out'); iaListe = null; const f = ev.target.files[0]; if (!f) { out.textContent = ''; return; }
@@ -308,16 +311,20 @@ async function yay() {
       const j = JSON.parse(await f.text()); const liste = Array.isArray(j) ? j : j.liste;
       if (!Array.isArray(liste) || !liste.length) throw new Error('Bu dosyada liste yok.');
       out.textContent = 'Kontrol ediliyor…';
-      const r = await api('dev-liste-aktar', { liste, kontrol: 1 }); iaListe = liste;
-      out.innerHTML = `<div class="card" style="margin-top:8px">${iaOzet(r)}<div class="filters" style="margin-top:10px"><button class="btn pri" id="ia-ok">Yayınla (duyurusuz)</button><button class="btn" id="ia-no">Vazgeç</button></div></div>`;
+      const r = await api('dev-liste-aktar', { liste, kontrol: 1, eskiGunKoru: $('#ia-koru').checked ? 1 : 0 }); iaListe = liste;
+      if (!$('#ia-dyb').value) $('#ia-dyb').value = 'Yeni vardiya listesi yayında';
+      if (!$('#ia-dym').value) $('#ia-dym').value = `${tr(j.ilk || '') || '-'} – ${tr(j.son || '') || '-'} tarihli yeni vardiya listesi yayınlandı. Kendi günlerinize Günlük ve Çizelge ekranlarından bakabilirsiniz.`.replace('- – -', 'Yeni dönem');
+      out.innerHTML = `<div class="card" style="margin-top:8px">${iaOzet(r)}${r.korunanGun ? `<br>Önceki listeden ${r.korunanGun} gün kaydı korunur.` : ''}<div class="filters" style="margin-top:10px"><button class="btn pri" id="ia-ok">Yayınla</button><button class="btn" id="ia-no">Vazgeç</button></div></div>`;
     } catch (err) { out.textContent = err.message; }
   });
   $('#m').onclick = async (e) => {
     if (e.target.closest('#ia-no')) { iaListe = null; $('#ia-out').textContent = ''; $('#ia-f').value = ''; return; }
     if (e.target.closest('#ia-ok')) {
-      if (!iaListe || !confirm('Yeni liste duyurusuz yayınlansın mı? Şu anki listenin yerine geçer.')) return;
+      const dy = $('#ia-dy').checked ? { baslik: $('#ia-dyb').value.trim(), metin: $('#ia-dym').value.trim() } : null;
+      if (dy && (!dy.baslik || !dy.metin)) { alert('Duyuru başlığı ve metni gerekli.'); return; }
+      if (!iaListe || !confirm(dy ? 'Yeni liste yayınlansın ve duyuru herkese gönderilsin mi?' : 'Yeni liste duyurusuz yayınlansın mı?')) return;
       const out = $('#ia-out'); out.textContent = 'Yayınlanıyor…';
-      try { const r = await api('dev-liste-aktar', { liste: iaListe, eskileriSil: $('#ia-sil').checked ? 1 : 0 }); iaListe = null; alert(`Yayınlandı (#${r.id}) · ${r.kisi} kişi · ${tr(r.from)} – ${tr(r.to)}. Duyuru gönderilmedi.${r.silinenYayin ? ' ' + r.silinenYayin + ' eski yayın silindi.' : ''}`); yay(); } catch (err) { out.textContent = err.message; }
+      try { const r = await api('dev-liste-aktar', { liste: iaListe, eskileriSil: $('#ia-sil').checked ? 1 : 0, eskiGunKoru: $('#ia-koru').checked ? 1 : 0, duyuru: dy }); iaListe = null; alert(`Yayınlandı (#${r.id}) · ${r.kisi} kişi · ${tr(r.from)} – ${tr(r.to)}. ${r.duyuruId ? 'Duyuru gönderildi.' : 'Duyuru gönderilmedi.'}${r.korunanGun ? ' ' + r.korunanGun + ' önceki gün kaydı korundu.' : ''}${r.silinenYayin ? ' ' + r.silinenYayin + ' eski yayın kaydı silindi.' : ''}`); yay(); } catch (err) { out.textContent = err.message; }
       return;
     }
     const b = e.target.closest('[data-yay]'); if (!b) return;
