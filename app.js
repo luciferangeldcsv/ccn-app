@@ -988,15 +988,14 @@ function renderTabs() {
   const cur = $tabs.querySelector('[aria-current="page"]'); if (cur && tl.length > 6) cur.scrollIntoView({ block: 'nearest', inline: 'center' });
 }
 
-// Sol menü: Günlük ve Çizelge üstte; diğerleri açılır gruplarda (açık/kapalı hatırlanır, açık ekranın grubu kendiliğinden açılır)
+// Sol menü: Günlük ve Çizelge üstte; diğerleri başlıklı sabit gruplarda
 const SIDE_GRUP = [['sef', 'Şef araçları', ['bolum', 'yoklama']], ['liste', 'Liste', ['yukle']], ['iletisim', 'İletişim', ['gorev', 'duyuru', 'egitim', 'sikayet']], ['kisisel', 'Kişisel', ['notlar', 'ayarlar']]];
 function sideGroups(un) {
   const tl = tabList(); const var_ = (v) => (v === 'bolum' ? canAreas() : v === 'yoklama' ? canRoll() : v === 'notlar' ? !!(SERVER && auth) : tl.includes(v));
   const rozet = (v) => (v === 'duyuru' ? un || 0 : v === 'sikayet' ? srv.sikayetAcik || 0 : 0);
   const btn = (v) => `<button type="button" data-view="${v}" aria-current="${v === ui.view ? 'page' : 'false'}">${TAB_ICON[v] || ''}<span>${TAB_LABEL[v]}</span>${rozet(v) ? `<span class="badge">${rozet(v)}</span>` : ''}</button>`;
-  const acik = prefs.sideAcik || {};
-  const grup = (id, ad, ic, aktif, toplam) => { const o = aktif || !!acik[id];
-    return `<div class="side-grp${o ? ' open' : ''}"><button type="button" class="side-grp-h" data-sgrp="${id}" aria-expanded="${o}"><span>${ad}</span>${!o && toplam ? `<span class="badge">${toplam}</span>` : ''}<span class="side-ok" aria-hidden="true">▾</span></button>${o ? `<nav class="side-nav">${ic}</nav>` : ''}</div>`; };
+  // gruplar sabit: başlık + her zaman açık sekmeler (açılır/kapanır değil)
+  const grup = (id, ad, ic) => `<div class="side-grp"><div class="side-sub">${ad}</div><nav class="side-nav">${ic}</nav></div>`;
   let out = `<nav class="side-nav">${['gunluk', 'cizelge'].filter(var_).map(btn).join('')}</nav>`;
   for (const [id, ad, vs] of SIDE_GRUP) { const v2 = vs.filter(var_); if (!v2.length) continue;
     out += grup(id, ad, v2.map(btn).join(''), v2.includes(ui.view), v2.reduce((a, v) => a + rozet(v), 0)); }
@@ -1009,8 +1008,6 @@ function sideGroups(un) {
   }
   return out;
 }
-$side.addEventListener('click', (e) => { const h = e.target.closest('[data-sgrp]'); if (!h) return; e.stopPropagation(); const id = h.dataset.sgrp;
-  const ac = h.getAttribute('aria-expanded') !== 'true'; prefs.sideAcik = { ...(prefs.sideAcik || {}), [id]: ac }; savePrefs(); render(); }, true);
 function render() {
   luciMount();
   const sub = document.getElementById('brand-sub');
