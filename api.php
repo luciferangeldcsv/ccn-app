@@ -33,7 +33,7 @@ const BOLUMLER = [
   ['id' => 'sari-alan', 'ad' => 'Sarı Alan', 'max' => ['1' => null, '2' => null, '3' => null]],
   ['id' => 'kirmizi-alan', 'ad' => 'Kırmızı Alan', 'max' => ['1' => null, '2' => null, '3' => null]],
 ];
-$POST_ONLY = ['dev-unvan', 'dev-askiya', 'dev-sil', 'dev-ban', 'dev-ban-sil', 'dev-oturum-kapat', 'dev-dosya-sil', 'taslak-sil', 'taslak-kaydet', 'ayar-kaydet', 'tercih-kaydet', 'giris', 'cikis', 'yayinla', 'personel-kaydet', 'personel-sil', 'personel-toplu', 'pin-sifirla', 'duyuru', 'duyuru-sil', 'tum-oturumlar-kapat', 'gorev-kaydet', 'gorev-sil', 'gorev-isaretle', 'sifre-kontrol', 'bildirim-kaydet', 'bildirim-sil', 'bildirim-test', 'duyuru-okundu', 'sifre-degistir', 'egitim-kaydet', 'egitim-sil', 'dosya-yukle', 'dosya-sil', 'sikayet-gonder', 'sikayet-coz', 'bildirim-okundu', 'profil-kaydet', 'isim-oku', 'dev-ai-kaydet', 'dev-ai-model', 'dev-liste-aktar', 'dev-foto-okuma', 'dev-erisim-anahtari', 'luci', 'dev-luci-anahtar', 'luci-ac', 'bolum-kaydet', 'yoklama-kaydet', 'duyuru-tepki', 'oneri-gonder', 'dev-oneri-durum', 'not-kaydet', 'not-sil', 'sedye-kaydet', 'sedye-sil'];
+$POST_ONLY = ['dev-unvan', 'dev-askiya', 'dev-sil', 'dev-ban', 'dev-ban-sil', 'dev-oturum-kapat', 'dev-dosya-sil', 'taslak-sil', 'taslak-kaydet', 'ayar-kaydet', 'tercih-kaydet', 'giris', 'cikis', 'yayinla', 'personel-kaydet', 'personel-sil', 'personel-toplu', 'pin-sifirla', 'duyuru', 'duyuru-sil', 'tum-oturumlar-kapat', 'gorev-kaydet', 'gorev-sil', 'gorev-isaretle', 'sifre-kontrol', 'bildirim-kaydet', 'bildirim-sil', 'bildirim-test', 'duyuru-okundu', 'sifre-degistir', 'egitim-kaydet', 'egitim-sil', 'dosya-yukle', 'dosya-sil', 'sikayet-gonder', 'sikayet-coz', 'bildirim-okundu', 'profil-kaydet', 'isim-oku', 'dev-ai-kaydet', 'dev-ai-model', 'dev-liste-aktar', 'dev-foto-okuma', 'dev-erisim-anahtari', 'luci', 'dev-luci-anahtar', 'luci-ac', 'bolum-kaydet', 'yoklama-kaydet', 'duyuru-tepki', 'oneri-gonder', 'dev-oneri-durum', 'not-kaydet', 'not-sil', 'sedye-kaydet', 'sedye-verilerimi-sil'];
 if (in_array($r, $POST_ONLY, true) && !$post) fail(405, 'Yalnızca POST.');
 
 const CODES = ['1', '2', '3', 'OFF', 'R', 'YI', 'UI', 'MI'];
@@ -1204,9 +1204,10 @@ switch ($r) {
 
   // ---------- Sedye sayımı (şef ve üstü): yalnızca bugünün (TR) kayıtları eklenir/düzenlenir/silinir; geçmiş salt okunur ----------
   case 'sedye-liste': {
-    require_level(2, 'Sedye sayımını yalnızca şef ve üstü görebilir.'); sedye_table();
+    // her şef yalnızca kendi sayımlarını görür (başkasınınki hiçbir uç noktada dönmez)
+    $u = require_level(2, 'Sedye sayımını yalnızca şef ve üstü görebilir.'); sedye_table();
     $tarih = (string)($_GET['tarih'] ?? ''); if (!preg_match('/^\d{4}-\d{2}-\d{2}$/', $tarih)) fail(400, 'Tarih geçersiz.');
-    $st = db()->prepare('SELECT * FROM sedye_sayim WHERE tarih = ? ORDER BY created_at'); $st->execute([$tarih]);
+    $st = db()->prepare('SELECT * FROM sedye_sayim WHERE tarih = ? AND olusturan_id = ? ORDER BY created_at'); $st->execute([$tarih, $u['id']]);
     ok(['bugun' => gmdate('Y-m-d', time() + 10800), 'kayitlar' => array_map(fn($r) => ['id' => (int)$r['id'], 'vardiya' => $r['vardiya'], 'veri' => json_decode((string)$r['veri'], true) ?: (object)[], 'toplamSedye' => (int)$r['toplam_sedye'], 'toplamHasta' => (int)$r['toplam_hasta'],
       'olusturan' => $r['olusturan'], 'tarih' => utc($r['created_at']), 'guncelleyen' => $r['guncelleyen'], 'guncel' => utc($r['updated_at'])], $st->fetchAll())]);
   }
@@ -1221,21 +1222,28 @@ switch ($r) {
       if ($s === null && $h === null) continue; $veri[$yer] = ['s' => $s, 'h' => $h]; $ts += (int)$s; $th += (int)$h; if (count($veri) > 80) break; }
     if (!$veri) fail(400, 'En az bir yere sayı yaz.');
     if ($id) {
-      $st = db()->prepare('SELECT tarih FROM sedye_sayim WHERE id = ?'); $st->execute([$id]); $t = $st->fetchColumn();
+      $st = db()->prepare('SELECT tarih FROM sedye_sayim WHERE id = ? AND olusturan_id = ?'); $st->execute([$id, $u['id']]); $t = $st->fetchColumn();
       if (!$t) fail(404, 'Kayıt bulunamadı.'); if ($t !== $bugun) fail(403, 'Yalnızca bugünün sayımları düzenlenebilir.');
-      db()->prepare('UPDATE sedye_sayim SET vardiya = ?, veri = ?, toplam_sedye = ?, toplam_hasta = ?, guncelleyen = ?, updated_at = ? WHERE id = ?')->execute([$v, json_encode($veri, JSON_UNESCAPED_UNICODE), $ts, $th, shown_name($u), now(), $id]);
+      db()->prepare('UPDATE sedye_sayim SET vardiya = ?, veri = ?, toplam_sedye = ?, toplam_hasta = ?, guncelleyen = ?, updated_at = ? WHERE id = ? AND olusturan_id = ?')->execute([$v, json_encode($veri, JSON_UNESCAPED_UNICODE), $ts, $th, shown_name($u), now(), $id, $u['id']]);
     } else {
       db()->prepare('INSERT INTO sedye_sayim (tarih, vardiya, veri, toplam_sedye, toplam_hasta, olusturan, olusturan_id, created_at, updated_at) VALUES (?,?,?,?,?,?,?,?,?)')->execute([$bugun, $v, json_encode($veri, JSON_UNESCAPED_UNICODE), $ts, $th, shown_name($u), $u['id'], now(), now()]);
       $id = (int)db()->lastInsertId();
     }
     ok(['id' => $id, 'tarih' => $bugun, 'toplamSedye' => $ts, 'toplamHasta' => $th]);
   }
-  case 'sedye-sil': {
+  case 'sedye-gecmis': {
+    // kendi sayımlarının gün gün özeti (hiçbiri kendiliğinden silinmez)
+    $u = require_level(2, 'Sedye sayımını yalnızca şef ve üstü görebilir.'); sedye_table();
+    $st = db()->prepare('SELECT tarih, COUNT(*) n, SUM(toplam_sedye) s, SUM(toplam_hasta) h FROM sedye_sayim WHERE olusturan_id = ? GROUP BY tarih ORDER BY tarih DESC LIMIT 1000'); $st->execute([$u['id']]);
+    ok(['gunler' => array_map(fn($r) => ['tarih' => $r['tarih'], 'sayi' => (int)$r['n'], 'sedye' => (int)$r['s'], 'hasta' => (int)$r['h']], $st->fetchAll())]);
+  }
+  case 'sedye-verilerimi-sil': {
+    // yalnızca şefin kendisi, yalnızca kendi kayıtlarını siler (Ayarlar → Verilerimi sil)
     $u = require_level(2, 'Sedye sayımını yalnızca şef ve üstü silebilir.'); sedye_table();
-    $id = (int)(body()['id'] ?? 0); $st = db()->prepare('SELECT tarih FROM sedye_sayim WHERE id = ?'); $st->execute([$id]); $t = $st->fetchColumn();
-    if (!$t) fail(404, 'Kayıt bulunamadı.'); if ($t !== gmdate('Y-m-d', time() + 10800)) fail(403, 'Yalnızca bugünün sayımları silinebilir.');
-    db()->prepare('DELETE FROM sedye_sayim WHERE id = ?')->execute([$id]); audit($u, 'sedye', "sayım #$id silindi");
-    ok();
+    if ((body()['onay'] ?? '') !== 'SİL') fail(400, 'Onay için SİL yaz.');
+    $st = db()->prepare('DELETE FROM sedye_sayim WHERE olusturan_id = ?'); $st->execute([$u['id']]); $n = $st->rowCount();
+    audit($u, 'sedye', "kendi sedye kayıtlarını sildi ($n)");
+    ok(['silinen' => $n]);
   }
 
   // ---------- Notlarım: kişi yalnızca kendi notlarını görür/düzenler; DEV paneli dev-notlar ----------

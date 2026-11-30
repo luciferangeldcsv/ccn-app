@@ -2060,6 +2060,7 @@ function viewSettings() {
   const appPart = `<h2 class="sect">Uygulama</h2>
   <div class="card setlist">
     ${SERVER && auth ? '<div class="setrow"><span><b>📝 Notlarım</b><small>Kendine notlar al</small></span><button class="btn small" data-act="goto" data-view="notlar">Aç</button></div>' : ''}
+    ${SERVER && auth && canRoll() ? '<div class="setrow"><span><b>🛏️ Sedye sayımlarım</b><small>Eski kayıtlarını gör ya da kendi kayıtlarını sil</small></span><span class="row" style="gap:6px;flex-wrap:wrap"><button class="btn small" data-act="sd-gecmis">Eski kayıtlar</button><button class="btn small" data-act="sd-verisil" style="color:var(--off)">Verilerimi sil</button></span></div>' : ''}
     ${SERVER && auth ? '<div class="setrow"><span><b>💡 Öneri kutusu</b><small>Uygulama için fikrini yaz; istersen isimsiz gönder</small></span><button class="btn small" data-act="oneri-ac">Öneri gönder</button></div>' : ''}
     <div class="setrow"><span><b>Sürüm ${esc(APP_VERSION)}</b><small>${native ? (window.Capacitor.getPlatform() === 'ios' ? 'App Store' : 'Google Play') + ' üzerinden güncellenir' : 'Web sürümü her açılışta güncel'} · İnternet: ${online ? 'bağlı' : 'yok'}</small></span>${native ? '<button class="btn" data-act="check-update">Güncellemeleri denetle</button>' : ''}</div>
     <div class="setrow"><span><b>Hata bildirimi</b><small>${errs ? errs + ' hata kaydı var' : 'Hata kaydı yok'} · isimler rapora eklenmez</small></span><span class="row" style="gap:6px"><button class="btn" data-act="send-report">Rapor gönder</button>${errs ? '<button class="btn" data-act="clear-errors">Temizle</button>' : ''}</span></div>
@@ -2330,7 +2331,13 @@ const actions = {
     try { const j = await api('sedye-kaydet', { id: E.id, vardiya: E.vardiya, veri: E.veri }); E.id = j.id; E.degisti = false; srv.sedye = null; await loadStretcher(ui.sedyeTarih);
       const k = sedyeKayit(j.id); if (k) Object.assign(E, { olusturan: k.olusturan, zaman: k.tarih }); toast('Sayım kaydedildi'); render(); }
     catch (e) { el.disabled = false; toast(e.message); } },
-  'sd-sil': () => confirmSheet('Sayım silinsin mi?', 'Bu sayım kalıcı olarak silinir.', 'Sil', async () => { try { await api('sedye-sil', { id: ui.sedyeEdit.id }); ui.sedyeEdit = null; srv.sedye = null; toast('Sayım silindi'); render(); } catch (e) { toast(e.message); } }),
+  'sd-gecmis': async () => { let j; try { j = await api('sedye-gecmis'); } catch (e) { toast(e.message); return; }
+    const g = j.gunler || [];
+    sheet(`<h3 style="margin:0 0 10px">Eski sedye kayıtlarım</h3>${g.length ? `<div class="stack" style="max-height:60vh;overflow:auto">${g.map((x) => `<button class="btn" style="justify-content:space-between;width:100%;text-align:left" data-gun="${x.tarih}"><span><b>${fmtShort(x.tarih)}</b> <span class="small muted">${DAY_NAMES[parseIso(x.tarih).getDay()]} · ${x.sayi} sayım</span></span><span class="small">Sedye <b>${x.sedye}</b> · Hasta <b>${x.hasta}</b></span></button>`).join('')}</div>` : '<p class="muted" style="margin:0">Henüz kaydın yok.</p>'}<div class="row" style="margin-top:12px"><button class="btn" data-x="1">Kapat</button></div>`,
+      (bg) => bg.querySelectorAll('[data-gun]').forEach((b) => b.addEventListener('click', () => { closeSheet(); ui.sedyeTarih = b.dataset.gun; ui.sedyeEdit = null; srv.sedye = null; ui.view = 'sedye'; render(); }))); },
+  'sd-verisil': () => sheet(`<h3>Sedye kayıtlarımı sil</h3><p class="muted" style="margin:0 0 10px">Yalnızca senin oluşturduğun tüm sedye sayımları kalıcı olarak silinir. Başka şeflerin kayıtlarına dokunulmaz. Onaylamak için <b>SİL</b> yaz.</p><input id="sd-onay" autocomplete="off" placeholder="SİL" style="width:100%"><div class="row" style="margin-top:12px"><button class="btn danger" id="sd-onay-ok">Kayıtlarımı sil</button><button class="btn" data-x="1">Vazgeç</button></div>`,
+    (bg) => bg.querySelector('#sd-onay-ok').addEventListener('click', async () => { const v = bg.querySelector('#sd-onay').value.trim().toLocaleUpperCase('tr'); if (v !== 'SİL') { toast('Onay için SİL yaz'); return; }
+      try { const j = await api('sedye-verilerimi-sil', { onay: 'SİL' }); closeSheet(); srv.sedye = null; ui.sedyeEdit = null; toast(`${j.silinen} kayıt silindi`); render(); } catch (e) { toast(e.message); } })),
   'sd-kopya': (el) => sedyePaylas(Number(el.dataset.id) || 0, false),
   'sd-wp': (el) => sedyePaylas(Number(el.dataset.id) || 0, true),
   'not-yeni': () => { ui.notSec = 'yeni'; render(); },
@@ -3449,7 +3456,7 @@ function viewStretcher() {
   const bugun = (S && S.bugun) || todayIso(); const duzen = d === bugun; const E = ui.sedyeEdit && ui.sedyeEdit.tarih === d ? ui.sedyeEdit : null;
   const gun = d === bugun ? 'bugün' : d === addDays(bugun, -1) ? 'dün' : d === addDays(bugun, 1) ? 'yarın' : '';
   const head = `<div class="card stack">
-      <div class="row" style="gap:10px;align-items:center;flex-wrap:wrap"><h2 style="flex:1;margin:0;font-size:22px">Sedye sayımı</h2>${duzen && !E ? `<button class="btn primary" data-act="sd-yeni">${ICON_PLUS} Yeni sayım oluştur</button>` : ''}</div>
+      <div class="row" style="gap:10px;align-items:center;flex-wrap:wrap"><h2 style="flex:1;margin:0;font-size:22px">Sedye sayımı</h2><button class="btn" data-act="sd-gecmis">Eski kayıtlarım</button>${duzen && !E ? `<button class="btn primary" data-act="sd-yeni">${ICON_PLUS} Yeni sayım oluştur</button>` : ''}</div>
       <div class="datebar"><button class="iconbtn" aria-label="Önceki gün" data-act="sd-gun" data-n="-1">${ICON_LEFT}</button>
         <div class="dtitle"><h2>${fmtShort(d)}</h2><span>${DAY_NAMES[parseIso(d).getDay()]}${gun ? ' · ' + gun : ''}</span></div>
         <input type="date" id="sd-date" value="${d}" aria-label="Tarih seç" style="flex:none;max-width:150px">
@@ -3465,12 +3472,12 @@ function viewStretcher() {
       <div style="overflow:auto"><table class="sd-tab"><thead><tr><th style="text-align:left">${E.vardiya}. vardiya</th><th>Sedye</th><th>Hasta</th></tr></thead>
         <tbody>${SEDYE_YER.map((g, gi) => (gi ? '<tr class="sd-ara"><td colspan="3"></td></tr>' : '') + g.map((y) => `<tr><td>${esc(y)}</td><td>${inp(y, 's')}</td><td>${inp(y, 'h')}</td></tr>`).join('')).join('')}</tbody>
         <tfoot><tr><td>Toplam</td><td id="sd-ts">${t.s}</td><td id="sd-th">${t.h}</td></tr></tfoot></table></div>
-      <div class="row" style="gap:8px;flex-wrap:wrap">${ro ? '' : '<button class="btn primary" data-act="sd-kaydet">Kaydet</button>'}${E.id ? `<button class="btn" data-act="sd-kopya">📋 Kopyala</button><button class="btn" data-act="sd-wp">WhatsApp'a gönder</button>` : ''}<span style="flex:1"></span>${E.id && !ro ? '<button class="btn" data-act="sd-sil" style="color:var(--off)">Sil</button>' : ''}<button class="btn" data-act="sd-kapat">${ro || E.id ? 'Kapat' : 'Vazgeç'}</button></div>
+      <div class="row" style="gap:8px;flex-wrap:wrap">${ro ? '' : '<button class="btn primary" data-act="sd-kaydet">Kaydet</button>'}${E.id ? `<button class="btn" data-act="sd-kopya">📋 Kopyala</button><button class="btn" data-act="sd-wp">WhatsApp'a gönder</button>` : ''}<span style="flex:1"></span><button class="btn" data-act="sd-kapat">${ro || E.id ? 'Kapat' : 'Vazgeç'}</button></div>
     </div>`;
   }
   const list = !S ? '<div class="card"><p class="muted" style="margin:0">Yükleniyor…</p></div>' : S.hata ? `<div class="card"><p style="margin:0">${esc(S.hata)}</p></div>`
     : !S.kayitlar.length ? `<div class="card"><p class="muted" style="margin:0">${duzen ? 'Bugün henüz sayım yok. “Yeni sayım oluştur” ile başla.' : 'Bu gün için sayım yok.'}</p></div>`
-    : `<div class="stack">${S.kayitlar.map((k) => `<div class="card sd-kayit"><div class="row" style="gap:10px;align-items:center;flex-wrap:wrap"><div style="flex:1;min-width:180px"><b>${k.vardiya}. vardiya</b> <span class="small muted">· ${fmtWhen(k.tarih)} · ${esc(k.olusturan)}${k.guncelleyen ? ` (düzenleyen ${esc(k.guncelleyen)})` : ''}</span><div class="sd-ozet">Sedye <b>${k.toplamSedye}</b> · Hasta <b>${k.toplamHasta}</b></div></div>
+    : `<div class="stack">${S.kayitlar.map((k) => `<div class="card sd-kayit"><div class="row" style="gap:10px;align-items:center;flex-wrap:wrap"><div style="flex:1;min-width:180px"><b>${k.vardiya}. vardiya</b> <span class="small muted">· ${fmtWhen(k.tarih)}${k.guncel && k.guncel !== k.tarih ? ' · düzenlendi' : ''}</span><div class="sd-ozet">Sedye <b>${k.toplamSedye}</b> · Hasta <b>${k.toplamHasta}</b></div></div>
         <button class="btn" data-act="sd-ac" data-id="${k.id}">${duzen ? 'Aç / düzenle' : 'Aç'}</button><button class="btn" data-act="sd-kopya" data-id="${k.id}" aria-label="Kopyala">📋</button><button class="btn" data-act="sd-wp" data-id="${k.id}">WhatsApp</button></div></div>`).join('')}</div>`;
   return head + list;
 }
