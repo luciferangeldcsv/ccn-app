@@ -914,7 +914,7 @@ function dataRange(src) {
 }
 
 // ---------- Yönlendirme ----------
-const VIEWS = ['gunluk', 'ara', 'cizelge', 'yukle', 'gorev', 'duyuru', 'egitim', 'sikayet', 'personel', 'ayarlar', 'bolum', 'yoklama', 'notlar'];
+const VIEWS = ['gunluk', 'ara', 'cizelge', 'yukle', 'gorev', 'duyuru', 'egitim', 'sikayet', 'personel', 'ayarlar', 'bolum', 'yoklama', 'notlar', 'sedye'];
 // sekmeler kullanıcının rolüne göre
 function tabList() {
   if (!SERVER) return ['gunluk', 'ara', 'cizelge', 'yukle', 'ayarlar'];
@@ -924,7 +924,7 @@ function tabList() {
 // Bölümler (deneme): yalnızca web panelinin sol menüsünde, yalnızca şefler
 const canAreas = () => SERVER && !!auth && !NATIVE && !!auth.ben && ['sef', 'dev'].includes(auth.ben.unvan); // yalnızca şefler (deneme için DEV)
 const canRoll = () => SERVER && !!auth && canEdit() && !NATIVE; // yoklama: şef ve üstü, web paneli
-const allowedView = (v) => VIEWS.includes(v) && (v === 'ara' || (v === 'bolum' ? canAreas() : v === 'yoklama' ? canRoll() : v === 'notlar' ? !!(SERVER && auth) : tabList().includes(v)));
+const allowedView = (v) => VIEWS.includes(v) && (v === 'ara' || (v === 'bolum' ? canAreas() : v === 'yoklama' || v === 'sedye' ? canRoll() : v === 'notlar' ? !!(SERVER && auth) : tabList().includes(v)));
 function go(view) {
   ui.view = allowedView(view) ? view : 'gunluk'; render(); window.scrollTo(0, 0);
   try { if (location.hash !== '#' + ui.view) location.hash = ui.view; } catch (e) { /* çerçeve izin vermezse yoksay */ }
@@ -937,11 +937,12 @@ TAB_ICON.duyuru = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" st
 TAB_ICON.bolum = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/></svg>';
 TAB_ICON.yoklama = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="5" y="4" width="14" height="17" rx="2"/><path d="M9 4V3h6v1M9 12l2 2 4-4M9 17h6"/></svg>';
 TAB_ICON.notlar = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 3H6a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V9z"/><path d="M14 3v6h6M8 13h8M8 17h5"/></svg>';
+TAB_ICON.sedye = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 10h14a3 3 0 0 1 3 3v2H3z"/><path d="M3 15v4M20 15v4M3 7v3"/><circle cx="7" cy="8" r="2"/></svg>';
 TAB_ICON.gorev = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 5h10M9 12h10M9 19h10"/><path d="M3.5 5l1.5 1.5L7.5 4M3.5 12l1.5 1.5L7.5 11M3.5 19l1.5 1.5L7.5 18"/></svg>';
 TAB_ICON.egitim = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M2 5.5A2.5 2.5 0 0 1 4.5 3H11v17H4.5A2.5 2.5 0 0 0 2 22.5z"/><path d="M22 5.5A2.5 2.5 0 0 0 19.5 3H13v17h6.5a2.5 2.5 0 0 1 2.5 2.5z"/></svg>';
 TAB_ICON.sikayet = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15a2 2 0 0 1-2 2H8l-5 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/><path d="M12 7v4M12 14h.01"/></svg>';
 TAB_ICON.personel = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="9" cy="8" r="3.5"/><path d="M2.5 20a6.5 6.5 0 0 1 13 0"/><path d="M16 4.5a3.5 3.5 0 0 1 0 7M18.5 20a6.5 6.5 0 0 0-3-5.5"/></svg>';
-const TAB_LABEL = { notlar: 'Notlarım', yoklama: 'Yoklama', bolum: 'Bölümler (deneme)', gunluk: 'Günlük', ara: 'Kişi Ara', cizelge: 'Çizelge', yukle: 'Liste Yükle', gorev: 'Görevler', duyuru: 'Duyurular', egitim: 'Eğitimler', sikayet: 'Şikayet', personel: 'Personel', ayarlar: 'Ayarlar' };
+const TAB_LABEL = { sedye: 'Sedye sayımı', notlar: 'Notlarım', yoklama: 'Yoklama', bolum: 'Bölümler (deneme)', gunluk: 'Günlük', ara: 'Kişi Ara', cizelge: 'Çizelge', yukle: 'Liste Yükle', gorev: 'Görevler', duyuru: 'Duyurular', egitim: 'Eğitimler', sikayet: 'Şikayet', personel: 'Personel', ayarlar: 'Ayarlar' };
 $tabs.addEventListener('click', (e) => { const b = e.target.closest('.tab'); if (b) go(b.dataset.view); });
 function unreadCount() { const seen = prefs.seenAnn || 0; const n = srv.duyurular.filter((a) => a.id > seen).length; setBadge(n); return n; }
 let lastBadge = -1;
@@ -989,9 +990,9 @@ function renderTabs() {
 }
 
 // Sol menü: Günlük ve Çizelge üstte; diğerleri başlıklı sabit gruplarda
-const SIDE_GRUP = [['sef', 'Şef araçları', ['bolum', 'yoklama']], ['liste', 'Liste', ['yukle']], ['iletisim', 'İletişim', ['gorev', 'duyuru', 'egitim', 'sikayet']], ['kisisel', 'Kişisel', ['notlar', 'ayarlar']]];
+const SIDE_GRUP = [['sef', 'Şef araçları', ['bolum', 'yoklama', 'sedye']], ['liste', 'Liste', ['yukle']], ['iletisim', 'İletişim', ['gorev', 'duyuru', 'egitim', 'sikayet']], ['kisisel', 'Kişisel', ['notlar', 'ayarlar']]];
 function sideGroups(un) {
-  const tl = tabList(); const var_ = (v) => (v === 'bolum' ? canAreas() : v === 'yoklama' ? canRoll() : v === 'notlar' ? !!(SERVER && auth) : tl.includes(v));
+  const tl = tabList(); const var_ = (v) => (v === 'bolum' ? canAreas() : v === 'yoklama' || v === 'sedye' ? canRoll() : v === 'notlar' ? !!(SERVER && auth) : tl.includes(v));
   const rozet = (v) => (v === 'duyuru' ? un || 0 : v === 'sikayet' ? srv.sikayetAcik || 0 : 0);
   const btn = (v) => `<button type="button" data-view="${v}" aria-current="${v === ui.view ? 'page' : 'false'}">${TAB_ICON[v] || ''}<span>${TAB_LABEL[v]}</span>${rozet(v) ? `<span class="badge">${rozet(v)}</span>` : ''}</button>`;
   // gruplar sabit: başlık + her zaman açık sekmeler (açılır/kapanır değil)
@@ -1025,7 +1026,7 @@ function render() {
   if (isDirty() && ui.view !== 'yukle') banner += canPublish()
     ? `<div class="banner pub"><p><b>Hazırlanan liste henüz yayında değil.</b> Personel siz “Yayınla” deyince görür.${srv.conflict ? ' <b>Dikkat:</b> başka bir yönetici bu arada yeni liste yayınladı; yayınlarsanız onun yerine geçer.' : ''}</p><button class="btn primary" data-act="publish">${ICON_UPLOAD}Yayınla</button>${ui.view !== 'cizelge' ? '<button class="btn" data-act="goto" data-view="cizelge">Çizelgeye git</button>' : ''}</div>`
     : `<div class="banner pub"><p><b>Hazırladığınız liste henüz yayında değil.</b> “Onaya gönder” deyince müdür ya da yönetici kontrol edip yayınlar.${srv.taslak && auth && srv.taslak.kimId === auth.ben.id && srv.taslak.onay ? ' <b>Onaya gönderildi</b> (' + fmtWhen(srv.taslak.tarih) + ').' : ''}</p><button class="btn primary" data-act="send-approval">${ICON_UPLOAD}Onaya gönder</button>${ui.view !== 'cizelge' ? '<button class="btn" data-act="goto" data-view="cizelge">Çizelgeye git</button>' : ''}</div>`;
-  const views = { notlar: viewNotes, yoklama: viewRoll, bolum: viewAreas, gunluk: viewDaily, ara: viewSearch, cizelge: viewGrid, yukle: viewUpload, gorev: viewTasks, duyuru: viewAnnouncements, egitim: viewTraining, sikayet: viewComplaints, personel: viewPersonnel, ayarlar: viewSettings };
+  const views = { sedye: viewStretcher, notlar: viewNotes, yoklama: viewRoll, bolum: viewAreas, gunluk: viewDaily, ara: viewSearch, cizelge: viewGrid, yukle: viewUpload, gorev: viewTasks, duyuru: viewAnnouncements, egitim: viewTraining, sikayet: viewComplaints, personel: viewPersonnel, ayarlar: viewSettings };
   $app.innerHTML = banner + views[ui.view]();
   bindView();
 }
@@ -2182,6 +2183,7 @@ function bindView() {
   if (ui.view === 'bolum') bindAreas();
   if (ui.view === 'yoklama') bindRoll();
   if (ui.view === 'notlar') bindNotes();
+  if (ui.view === 'sedye') bindStretcher();
   if (ui.view === 'egitim') bindTraining();
   if (ui.view === 'sikayet') bindComplaints();
   if (SERVER && auth && ui.view === 'duyuru') { const ids = srv.duyurular.filter((a) => !a.okudum).map((a) => a.id); if (ids.length) { srv.duyurular.forEach((a) => { a.okudum = true; }); api('duyuru-okundu', { ids }).catch(() => {}); } }
@@ -2319,6 +2321,18 @@ const actions = {
       sheet(`<h3 style="margin:0 0 10px">Tepki verenler</h3>${TEPKILER.filter((e) => (k[e] || []).length).map((e) => `<p style="margin:0 0 8px"><b>${e} ${k[e].length}</b><br><span class="small">${k[e].map((n) => esc(niceName(n))).join(', ')}</span></p>`).join('') || '<p class="muted">Henüz tepki yok.</p>'}<div class="row" style="justify-content:flex-end"><button class="btn" data-x="1">Kapat</button></div>`);
     } catch (err) { toast(err.message); } },
   'oneri-ac': () => suggestionSheet(),
+  'sd-gun': (el) => { ui.sedyeTarih = addDays(ui.sedyeTarih || todayIso(), Number(el.dataset.n)); ui.sedyeEdit = null; render(); },
+  'sd-yeni': () => { ui.sedyeEdit = { id: 0, tarih: ui.sedyeTarih, vardiya: rollNow().g, veri: {} }; render(); const i = document.querySelector('.sd-in'); if (i && !matchMedia('(pointer: coarse)').matches) i.focus(); },
+  'sd-ac': (el) => { const k = sedyeKayit(Number(el.dataset.id)); if (!k) return; ui.sedyeEdit = { id: k.id, tarih: ui.sedyeTarih, vardiya: k.vardiya, veri: JSON.parse(JSON.stringify(k.veri || {})), olusturan: k.olusturan, zaman: k.tarih }; render(); },
+  'sd-vardiya': (el) => { if (ui.sedyeEdit) { ui.sedyeEdit.vardiya = el.dataset.v; ui.sedyeEdit.degisti = true; render(); } },
+  'sd-kapat': () => { const E = ui.sedyeEdit; if (E && E.degisti && (srv.sedye || {}).bugun === E.tarih) { confirmSheet('Kaydedilmedi', 'Yaptığın değişiklikler kaydedilmedi. Çıkılsın mı?', 'Kaydetmeden çık', () => { ui.sedyeEdit = null; render(); }); return; } ui.sedyeEdit = null; render(); },
+  'sd-kaydet': async (el) => { const E = ui.sedyeEdit; if (!E) return; el.disabled = true;
+    try { const j = await api('sedye-kaydet', { id: E.id, vardiya: E.vardiya, veri: E.veri }); E.id = j.id; E.degisti = false; srv.sedye = null; await loadStretcher(ui.sedyeTarih);
+      const k = sedyeKayit(j.id); if (k) Object.assign(E, { olusturan: k.olusturan, zaman: k.tarih }); toast('Sayım kaydedildi'); render(); }
+    catch (e) { el.disabled = false; toast(e.message); } },
+  'sd-sil': () => confirmSheet('Sayım silinsin mi?', 'Bu sayım kalıcı olarak silinir.', 'Sil', async () => { try { await api('sedye-sil', { id: ui.sedyeEdit.id }); ui.sedyeEdit = null; srv.sedye = null; toast('Sayım silindi'); render(); } catch (e) { toast(e.message); } }),
+  'sd-kopya': (el) => sedyePaylas(Number(el.dataset.id) || 0, false),
+  'sd-wp': (el) => sedyePaylas(Number(el.dataset.id) || 0, true),
   'not-yeni': () => { ui.notSec = 'yeni'; render(); },
   'not-ac': (el) => { ui.notSec = Number(el.dataset.id); ui.notOdak = !matchMedia('(pointer: coarse)').matches; render(); },
   'not-kapat': () => { ui.notSec = null; render(); },
@@ -3407,6 +3421,72 @@ function bindNotes() {
   b.addEventListener('input', planla); m.addEventListener('input', planla);
   b.addEventListener('blur', () => { if (notTmr) { clearTimeout(notTmr); notTmr = null; kaydet(); } }); m.addEventListener('blur', () => { if (notTmr) { clearTimeout(notTmr); notTmr = null; kaydet(); } });
   if (ui.notSec === 'yeni' || ui.notOdak) { (ui.notSec === 'yeni' ? b : m).focus(); ui.notOdak = false; }
+}
+// ---------- Sedye sayımı (şef ve üstü): sabit yerler, gün başına birden çok sayım; yalnızca bugün düzenlenir ----------
+const SEDYE_YER = [
+  ['Gözlem 1', 'Gözlem 2', 'Gözlem 3', 'Gözlem 4', 'Aile Hekimliği', 'Gözlem 5', 'Gözlem 6', 'Gözlem 7', 'Gözlem 8', 'Radyoloji', 'Gözlem 9', 'Gözlem 10', 'Gözlem 11', 'Gözlem 12', 'Gözlem 13', 'Gözlem 14', 'Gözlem 15'],
+  ['Kırmızı 1', 'Kırmızı 2', 'Kırmızı 1 Ara Koridor', 'Kırmızı 2 Ara Koridor'],
+  ['Çocuk Acil', 'Kadın Doğum Acil'],
+  ['Küçük CPR', 'CPR Odaları', 'Vip CPR', 'Vip B1'],
+  ['Erişkin Ön Alan', 'CPR Ön Alan'],
+];
+async function loadStretcher(d) {
+  if (srv.sedyeYuk === d) return; srv.sedyeYuk = d;
+  try { const j = await api('sedye-liste&tarih=' + d); srv.sedye = { tarih: d, bugun: j.bugun, kayitlar: j.kayitlar || [] }; }
+  catch (e) { srv.sedye = { tarih: d, kayitlar: [], hata: e.message }; }
+  srv.sedyeYuk = null; if (ui.view === 'sedye') render();
+}
+function sedyeTop(veri) { let s = 0, h = 0; for (const x of Object.values(veri || {})) { s += Number(x && x.s) || 0; h += Number(x && x.h) || 0; } return { s, h }; }
+function sedyeText(d, k) {
+  const v = k.veri || {}; const t = sedyeTop(v);
+  const satir = (y) => { const x = v[y]; if (!x || (x.s == null && x.h == null)) return null; return `${y}: ${x.s ?? 0} sedye - ${x.h ?? 0} hasta`; };
+  const gruplar = SEDYE_YER.map((g) => g.map(satir).filter(Boolean)).filter((g) => g.length).map((g) => g.join('\n'));
+  return [`${fmtShort(d)} · ${k.vardiya}. VARDİYA · SEDYE SAYIMI`, ...gruplar, `TOPLAM: ${t.s} sedye - ${t.h} hasta`].join('\n\n');
+}
+function viewStretcher() {
+  const d = ui.sedyeTarih || (ui.sedyeTarih = todayIso());
+  const S = srv.sedye && srv.sedye.tarih === d ? srv.sedye : null; if (!S) loadStretcher(d);
+  const bugun = (S && S.bugun) || todayIso(); const duzen = d === bugun; const E = ui.sedyeEdit && ui.sedyeEdit.tarih === d ? ui.sedyeEdit : null;
+  const gun = d === bugun ? 'bugün' : d === addDays(bugun, -1) ? 'dün' : d === addDays(bugun, 1) ? 'yarın' : '';
+  const head = `<div class="card stack">
+      <div class="row" style="gap:10px;align-items:center;flex-wrap:wrap"><h2 style="flex:1;margin:0;font-size:22px">Sedye sayımı</h2>${duzen && !E ? `<button class="btn primary" data-act="sd-yeni">${ICON_PLUS} Yeni sayım oluştur</button>` : ''}</div>
+      <div class="datebar"><button class="iconbtn" aria-label="Önceki gün" data-act="sd-gun" data-n="-1">${ICON_LEFT}</button>
+        <div class="dtitle"><h2>${fmtShort(d)}</h2><span>${DAY_NAMES[parseIso(d).getDay()]}${gun ? ' · ' + gun : ''}</span></div>
+        <input type="date" id="sd-date" value="${d}" aria-label="Tarih seç" style="flex:none;max-width:150px">
+        <button class="iconbtn" aria-label="Sonraki gün" data-act="sd-gun" data-n="1">${ICON_RIGHT}</button></div>
+      <p class="small muted" style="margin:0">${duzen ? 'Bugünün sayımları eklenip düzenlenebilir.' : d > bugun ? 'Bu gün henüz gelmedi; o gün geldiğinde sayım yapılabilir.' : 'Geçmiş gün: sayımlar yalnızca görüntülenir.'}</p>
+    </div>`;
+  if (E) {
+    const ro = !duzen; const t = sedyeTop(E.veri);
+    const inp = (y, f) => { const v = (E.veri[y] || {})[f]; return ro ? `<span class="sd-v">${v ?? ''}</span>` : `<input class="sd-in" data-y="${esc(y)}" data-f="${f}" inputmode="numeric" pattern="[0-9]*" maxlength="3" autocomplete="off" value="${v ?? ''}" aria-label="${esc(y)} ${f === 's' ? 'sedye' : 'hasta'}">`; };
+    return head + `<div class="card stack sd-form">
+      <h3 style="margin:0">${E.id ? 'Sayım' : 'Yeni sayım'}${E.olusturan ? ` <span class="small muted">· ${esc(E.olusturan)}${E.zaman ? ', ' + fmtWhen(E.zaman) : ''}</span>` : ''}</h3>
+      <div class="seg seg3" role="radiogroup" aria-label="Vardiya">${['1', '2', '3'].map((x) => `<button role="radio" data-act="sd-vardiya" data-v="${x}" aria-selected="${E.vardiya === x}" aria-checked="${E.vardiya === x}"${ro ? ' disabled' : ''}>${x}. Vardiya</button>`).join('')}</div>
+      <div style="overflow:auto"><table class="sd-tab"><thead><tr><th style="text-align:left">${E.vardiya}. vardiya</th><th>Sedye</th><th>Hasta</th></tr></thead>
+        <tbody>${SEDYE_YER.map((g, gi) => (gi ? '<tr class="sd-ara"><td colspan="3"></td></tr>' : '') + g.map((y) => `<tr><td>${esc(y)}</td><td>${inp(y, 's')}</td><td>${inp(y, 'h')}</td></tr>`).join('')).join('')}</tbody>
+        <tfoot><tr><td>Toplam</td><td id="sd-ts">${t.s}</td><td id="sd-th">${t.h}</td></tr></tfoot></table></div>
+      <div class="row" style="gap:8px;flex-wrap:wrap">${ro ? '' : '<button class="btn primary" data-act="sd-kaydet">Kaydet</button>'}${E.id ? `<button class="btn" data-act="sd-kopya">📋 Kopyala</button><button class="btn" data-act="sd-wp">WhatsApp'a gönder</button>` : ''}<span style="flex:1"></span>${E.id && !ro ? '<button class="btn" data-act="sd-sil" style="color:var(--off)">Sil</button>' : ''}<button class="btn" data-act="sd-kapat">${ro || E.id ? 'Kapat' : 'Vazgeç'}</button></div>
+    </div>`;
+  }
+  const list = !S ? '<div class="card"><p class="muted" style="margin:0">Yükleniyor…</p></div>' : S.hata ? `<div class="card"><p style="margin:0">${esc(S.hata)}</p></div>`
+    : !S.kayitlar.length ? `<div class="card"><p class="muted" style="margin:0">${duzen ? 'Bugün henüz sayım yok. “Yeni sayım oluştur” ile başla.' : 'Bu gün için sayım yok.'}</p></div>`
+    : `<div class="stack">${S.kayitlar.map((k) => `<div class="card sd-kayit"><div class="row" style="gap:10px;align-items:center;flex-wrap:wrap"><div style="flex:1;min-width:180px"><b>${k.vardiya}. vardiya</b> <span class="small muted">· ${fmtWhen(k.tarih)} · ${esc(k.olusturan)}${k.guncelleyen ? ` (düzenleyen ${esc(k.guncelleyen)})` : ''}</span><div class="sd-ozet">Sedye <b>${k.toplamSedye}</b> · Hasta <b>${k.toplamHasta}</b></div></div>
+        <button class="btn" data-act="sd-ac" data-id="${k.id}">${duzen ? 'Aç / düzenle' : 'Aç'}</button><button class="btn" data-act="sd-kopya" data-id="${k.id}" aria-label="Kopyala">📋</button><button class="btn" data-act="sd-wp" data-id="${k.id}">WhatsApp</button></div></div>`).join('')}</div>`;
+  return head + list;
+}
+function bindStretcher() {
+  const di = document.getElementById('sd-date'); if (di) di.addEventListener('change', () => { if (di.value) { ui.sedyeTarih = di.value; ui.sedyeEdit = null; render(); } });
+  document.querySelectorAll('.sd-in').forEach((i) => i.addEventListener('input', () => {
+    i.value = i.value.replace(/\D/g, '').slice(0, 3); const E = ui.sedyeEdit; if (!E) return; const y = i.dataset.y;
+    E.veri[y] = { ...(E.veri[y] || {}), [i.dataset.f]: i.value === '' ? null : Number(i.value) }; E.degisti = true;
+    const t = sedyeTop(E.veri); document.getElementById('sd-ts').textContent = t.s; document.getElementById('sd-th').textContent = t.h;
+  }));
+}
+function sedyeKayit(id) { return ((srv.sedye && srv.sedye.kayitlar) || []).find((k) => k.id === id); }
+async function sedyePaylas(id, wp) {
+  const k = id ? sedyeKayit(id) : ui.sedyeEdit; if (!k) return; const txt = sedyeText(ui.sedyeTarih, k);
+  if (wp) { window.open('https://wa.me/?text=' + encodeURIComponent(txt), '_blank'); return; }
+  try { await navigator.clipboard.writeText(txt); toast('Kopyalandı'); } catch (e) { showText('Sedye sayımı', 'Metni kopyalayıp paylaşabilirsin.', txt, true); }
 }
 // ---------- Vardiya geri sayımı: sıradaki (ya da süren) vardiyaya kalan süre; 30 sn'de bir kendini günceller ----------
 function nextShift(me) {

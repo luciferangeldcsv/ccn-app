@@ -600,6 +600,12 @@ h4.ph { font-size: 13px; letter-spacing: .04em; text-transform: uppercase; color
 .rangebar .field { min-width: 150px; }
 .rangebar .small, .rangebar .chips { align-self: flex-end; margin-bottom: 9px; }
 
+/* Sedye sayımı */
+.sd-tab { width: 100%; max-width: 560px; border-collapse: collapse; } .sd-tab th, .sd-tab td { padding: 5px 8px; border-bottom: 1px solid var(--line); } .sd-tab th { color: var(--muted); font-size: 13px; font-weight: 700; }
+.sd-tab td:not(:first-child), .sd-tab th:not(:first-child) { text-align: center; width: 90px; } .sd-tab tr.sd-ara td { border: 0; height: 14px; padding: 0; }
+.sd-tab tfoot td { font-weight: 700; font-size: 18px; border-top: 2px solid var(--fg); border-bottom: 0; padding-top: 10px; }
+.sd-in { width: 70px; padding: 8px; border: 1px solid var(--line); border-radius: 10px; background: var(--bg); color: var(--fg); font: inherit; font-size: 18px; text-align: center; } .sd-in:focus { border-color: var(--accent); outline: none; box-shadow: 0 0 0 2px var(--accent); }
+.sd-v { font-size: 18px; font-weight: 600; } .sd-ozet { font-size: 16px; margin-top: 4px; } .sd-ozet b { font-size: 18px; }
 /* Notlarım */
 .not-wrap { display: grid; gap: 12px; } @media (min-width: 900px) { .not-wrap.acik { grid-template-columns: minmax(260px, 340px) 1fr; align-items: start; } .not-geri { display: none; } }
 @media (max-width: 899px) { .not-wrap.acik .not-liste { display: none; } }
@@ -776,7 +782,7 @@ body:has(#overlay > *) #luci-bub, body:has(#overlay > *) #luci-fab { display: no
   setTimeout(off, 6000);
 })();
 </script>
-<script src="app.js?v=f93b1db5a4"></script>
+<script src="app.js?v=6996b62caf"></script>
 
 </body>
 </html>

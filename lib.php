@@ -298,6 +298,11 @@ function oneri_table(): void {
   static $done = false; if ($done) return; $done = true;
   db()->exec("CREATE TABLE IF NOT EXISTS oneriler (id INT AUTO_INCREMENT PRIMARY KEY, personnel_id INT NULL, ad VARCHAR(120) NULL, unvan VARCHAR(20) NULL, sahip CHAR(64) NOT NULL, metin TEXT NOT NULL, durum VARCHAR(16) NOT NULL DEFAULT 'yeni', cevap VARCHAR(500) NULL, created_at DATETIME NOT NULL, updated_at DATETIME NOT NULL, INDEX (sahip), INDEX (durum)) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4");
 }
+// Sedye sayımı: şeflerin gün + vardiya başına sayımları (bir günde birden çok kayıt olabilir)
+function sedye_table(): void {
+  static $done = false; if ($done) return; $done = true;
+  db()->exec("CREATE TABLE IF NOT EXISTS sedye_sayim (id INT AUTO_INCREMENT PRIMARY KEY, tarih DATE NOT NULL, vardiya CHAR(1) NOT NULL, veri TEXT NOT NULL, toplam_sedye INT NOT NULL DEFAULT 0, toplam_hasta INT NOT NULL DEFAULT 0, olusturan VARCHAR(120) NOT NULL, olusturan_id INT NOT NULL, created_at DATETIME NOT NULL, guncelleyen VARCHAR(120) NULL, updated_at DATETIME NOT NULL, INDEX (tarih)) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4");
+}
 // Notlarım: kişinin kendi notları (yalnızca kendisi ve DEV paneli)
 function not_table(): void {
   static $done = false; if ($done) return; $done = true;
