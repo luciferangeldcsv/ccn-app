@@ -2338,6 +2338,7 @@ const actions = {
   'sd-verisil': () => sheet(`<h3>Sedye kayıtlarımı sil</h3><p class="muted" style="margin:0 0 10px">Yalnızca senin oluşturduğun tüm sedye sayımları kalıcı olarak silinir. Başka şeflerin kayıtlarına dokunulmaz. Onaylamak için <b>SİL</b> yaz.</p><input id="sd-onay" autocomplete="off" placeholder="SİL" style="width:100%"><div class="row" style="margin-top:12px"><button class="btn danger" id="sd-onay-ok">Kayıtlarımı sil</button><button class="btn" data-x="1">Vazgeç</button></div>`,
     (bg) => bg.querySelector('#sd-onay-ok').addEventListener('click', async () => { const v = bg.querySelector('#sd-onay').value.trim().toLocaleUpperCase('tr'); if (v !== 'SİL') { toast('Onay için SİL yaz'); return; }
       try { const j = await api('sedye-verilerimi-sil', { onay: 'SİL' }); closeSheet(); srv.sedye = null; ui.sedyeEdit = null; toast(`${j.silinen} kayıt silindi`); render(); } catch (e) { toast(e.message); } })),
+  'sd-tablo': (el) => sedyeTablo(Number(el.dataset.id) || 0),
   'sd-kopya': (el) => sedyePaylas(Number(el.dataset.id) || 0, false),
   'sd-wp': (el) => sedyePaylas(Number(el.dataset.id) || 0, true),
   'not-yeni': () => { ui.notSec = 'yeni'; render(); },
@@ -3472,13 +3473,13 @@ function viewStretcher() {
       <div style="overflow:auto"><table class="sd-tab"><thead><tr><th style="text-align:left">${E.vardiya}. vardiya</th><th>Sedye</th><th>Hasta</th></tr></thead>
         <tbody>${SEDYE_YER.map((g, gi) => (gi ? '<tr class="sd-ara"><td colspan="3"></td></tr>' : '') + g.map((y) => `<tr><td>${esc(y)}</td><td>${inp(y, 's')}</td><td>${inp(y, 'h')}</td></tr>`).join('')).join('')}</tbody>
         <tfoot><tr><td>Toplam</td><td id="sd-ts">${t.s}</td><td id="sd-th">${t.h}</td></tr></tfoot></table></div>
-      <div class="row" style="gap:8px;flex-wrap:wrap">${ro ? '' : '<button class="btn primary" data-act="sd-kaydet">Kaydet</button>'}${E.id ? `<button class="btn" data-act="sd-kopya">📋 Kopyala</button><button class="btn" data-act="sd-wp">WhatsApp'a gönder</button>` : ''}<span style="flex:1"></span><button class="btn" data-act="sd-kapat">${ro || E.id ? 'Kapat' : 'Vazgeç'}</button></div>
+      <div class="row" style="gap:8px;flex-wrap:wrap">${ro ? '' : '<button class="btn primary" data-act="sd-kaydet">Kaydet</button>'}${E.id ? `<button class="btn primary" data-act="sd-tablo">🖼️ Tablo olarak gönder</button><button class="btn" data-act="sd-kopya">📋 Kopyala</button><button class="btn" data-act="sd-wp">WhatsApp'a gönder</button>` : ''}<span style="flex:1"></span><button class="btn" data-act="sd-kapat">${ro || E.id ? 'Kapat' : 'Vazgeç'}</button></div>
     </div>`;
   }
   const list = !S ? '<div class="card"><p class="muted" style="margin:0">Yükleniyor…</p></div>' : S.hata ? `<div class="card"><p style="margin:0">${esc(S.hata)}</p></div>`
     : !S.kayitlar.length ? `<div class="card"><p class="muted" style="margin:0">${duzen ? 'Bugün henüz sayım yok. “Yeni sayım oluştur” ile başla.' : 'Bu gün için sayım yok.'}</p></div>`
     : `<div class="stack">${S.kayitlar.map((k) => `<div class="card sd-kayit"><div class="row" style="gap:10px;align-items:center;flex-wrap:wrap"><div style="flex:1;min-width:180px"><b>${k.vardiya}. vardiya</b> <span class="small muted">· ${fmtWhen(k.tarih)}${k.guncel && k.guncel !== k.tarih ? ' · düzenlendi' : ''}</span><div class="sd-ozet">Sedye <b>${k.toplamSedye}</b> · Hasta <b>${k.toplamHasta}</b></div></div>
-        <button class="btn" data-act="sd-ac" data-id="${k.id}">${duzen ? 'Aç / düzenle' : 'Aç'}</button><button class="btn" data-act="sd-kopya" data-id="${k.id}" aria-label="Kopyala">📋</button><button class="btn" data-act="sd-wp" data-id="${k.id}">WhatsApp</button></div></div>`).join('')}</div>`;
+        <button class="btn" data-act="sd-ac" data-id="${k.id}">${duzen ? 'Aç / düzenle' : 'Aç'}</button><button class="btn" data-act="sd-tablo" data-id="${k.id}">🖼️ Tablo</button><button class="btn" data-act="sd-kopya" data-id="${k.id}" aria-label="Kopyala">📋</button><button class="btn" data-act="sd-wp" data-id="${k.id}">WhatsApp</button></div></div>`).join('')}</div>`;
   return head + list;
 }
 function bindStretcher() {
@@ -3488,6 +3489,44 @@ function bindStretcher() {
     E.veri[y] = { ...(E.veri[y] || {}), [i.dataset.f]: i.value === '' ? null : Number(i.value) }; E.degisti = true;
     const t = sedyeTop(E.veri); document.getElementById('sd-ts').textContent = t.s; document.getElementById('sd-th').textContent = t.h;
   }));
+}
+// sedye sayımı tablo görseli: tüm yerler, gruplar arası boşluk, en altta toplam
+async function sedyeImage(d, k) {
+  const v = k.veri || {}; const tp = sedyeTop(v);
+  const W = 1080, rowH = 52, sep = 22, head = 230, thH = 64, foot = 150;
+  const n = SEDYE_YER.reduce((a, g) => a + g.length, 0); const H = head + thH + n * rowH + (SEDYE_YER.length - 1) * sep + 84 + foot;
+  const cv = document.createElement('canvas'); cv.width = W; cv.height = H; const g = cv.getContext('2d');
+  try { await document.fonts.ready; } catch (e) { /* yoksay */ }
+  const css = getComputedStyle(document.documentElement); const font = (css.getPropertyValue('--font-body') || 'sans-serif').trim(); const disp = (css.getPropertyValue('--font-display') || font).trim();
+  g.fillStyle = '#ffffff'; g.fillRect(0, 0, W, H);
+  const X0 = 60, X1 = W - 60, cS = 760, cH = 920; // sütun ortaları
+  g.fillStyle = '#17202b'; g.font = `700 54px ${disp}`; g.fillText('Sedye sayımı', X0, 100);
+  g.fillStyle = '#4a5768'; g.font = `600 34px ${font}`; g.fillText(`${fmtShort(d)} ${DAY_NAMES[parseIso(d).getDay()]} · ${k.vardiya}. Vardiya`, X0, 160);
+  let y = head; g.fillStyle = '#1f5f8b'; g.fillRect(X0, y, X1 - X0, thH);
+  g.fillStyle = '#ffffff'; g.font = `700 30px ${font}`; g.textBaseline = 'middle'; g.fillText('Yer', X0 + 22, y + thH / 2);
+  g.textAlign = 'center'; g.fillText('Sedye', cS, y + thH / 2); g.fillText('Hasta', cH, y + thH / 2); g.textAlign = 'left'; y += thH;
+  let z = 0;
+  SEDYE_YER.forEach((grp, gi) => {
+    if (gi) { y += sep; }
+    grp.forEach((yer) => {
+      g.fillStyle = z++ % 2 ? '#f3f6fa' : '#ffffff'; g.fillRect(X0, y, X1 - X0, rowH);
+      g.strokeStyle = '#dde3ea'; g.lineWidth = 1; g.beginPath(); g.moveTo(X0, y + rowH); g.lineTo(X1, y + rowH); g.stroke();
+      const x = v[yer] || {}; g.fillStyle = '#17202b'; g.font = `500 29px ${font}`; g.fillText(yer, X0 + 22, y + rowH / 2);
+      g.font = `700 30px ${font}`; g.textAlign = 'center'; g.fillText(x.s == null ? '' : String(x.s), cS, y + rowH / 2); g.fillText(x.h == null ? '' : String(x.h), cH, y + rowH / 2); g.textAlign = 'left';
+      y += rowH;
+    });
+  });
+  g.strokeStyle = '#17202b'; g.lineWidth = 3; g.beginPath(); g.moveTo(X0, y + 8); g.lineTo(X1, y + 8); g.stroke();
+  g.fillStyle = '#e6eef7'; g.fillRect(X0, y + 10, X1 - X0, 74); g.fillStyle = '#17202b'; g.font = `800 36px ${disp}`; g.fillText('TOPLAM', X0 + 22, y + 47);
+  g.textAlign = 'center'; g.fillText(String(tp.s), cS, y + 47); g.fillText(String(tp.h), cH, y + 47); g.textAlign = 'left';
+  g.strokeStyle = '#c9d2dc'; g.lineWidth = 1; g.strokeRect(X0, head, X1 - X0, y + 84 - head);
+  g.textBaseline = 'alphabetic'; g.fillStyle = '#6b7685'; g.font = `600 26px ${font}`; g.fillText('Vardiya Listesi', X0, H - 50);
+  return await new Promise((res) => cv.toBlob(res, 'image/png'));
+}
+async function sedyeTablo(id) {
+  const k = id ? sedyeKayit(id) : ui.sedyeEdit; if (!k) return; let blob;
+  try { blob = await sedyeImage(ui.sedyeTarih, k); } catch (e) { blob = null; } if (!blob) { toast('Tablo hazırlanamadı'); return; }
+  await shareBlob(blob, `sedye-${ui.sedyeTarih}-${k.vardiya}.png`, `Sedye sayımı ${fmtShort(ui.sedyeTarih)} · ${k.vardiya}. Vardiya`);
 }
 function sedyeKayit(id) { return ((srv.sedye && srv.sedye.kayitlar) || []).find((k) => k.id === id); }
 async function sedyePaylas(id, wp) {
@@ -3553,7 +3592,11 @@ async function shareWeekImage() {
   const me = myRecord(); if (!me) { toast('Listede adın bulunamadı'); return; }
   let blob; try { blob = await weekImage(me); } catch (e) { toast('Görsel hazırlanamadı'); return; }
   if (!blob) { toast('Görsel hazırlanamadı'); return; }
-  const name = `vardiyam-${todayIso()}.png`; const file = new File([blob], name, { type: 'image/png' }); const title = 'Haftalık vardiyam';
+  await shareBlob(blob, `vardiyam-${todayIso()}.png`, 'Haftalık vardiyam');
+}
+// görseli paylaş: uygulamada yerel paylaşım, tarayıcıda Web Share (WhatsApp vb.), olmazsa önizleme + indir
+async function shareBlob(blob, name, title) {
+  const file = new File([blob], name, { type: 'image/png' });
   const P = window.Capacitor && window.Capacitor.Plugins;
   if (NATIVE && P && P.Filesystem && P.Share) { // uygulama: önce geçici dosya, sonra yerel paylaşım menüsü
     try {
@@ -3564,7 +3607,7 @@ async function shareWeekImage() {
   }
   if (navigator.canShare && navigator.canShare({ files: [file] })) { try { await navigator.share({ files: [file], title }); return; } catch (e) { if (e && e.name === 'AbortError') return; } }
   const url = URL.createObjectURL(blob);
-  sheet(`<h3 style="margin:0 0 10px">Haftalık vardiyam</h3><img src="${url}" alt="Haftalık vardiya görseli" style="width:100%;border-radius:12px;border:1px solid var(--line)">
+  sheet(`<h3 style="margin:0 0 10px">${esc(title)}</h3><img src="${url}" alt="${esc(title)}" style="width:100%;border-radius:12px;border:1px solid var(--line)">
     <div class="row" style="margin-top:12px"><a class="btn primary" href="${url}" download="${name}">Görseli indir</a><button class="btn" data-x="1">Kapat</button></div>`);
 }
 
