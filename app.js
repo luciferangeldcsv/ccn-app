@@ -3492,35 +3492,34 @@ function bindStretcher() {
 }
 // sedye sayımı tablo görseli: tüm yerler, gruplar arası boşluk, en altta toplam
 async function sedyeImage(d, k) {
+  // Excel gibi: dar, her hücre çerçeveli; başlık satırı, gruplar arası boş satır, en altta toplam
   const v = k.veri || {}; const tp = sedyeTop(v);
-  const W = 1080, rowH = 52, sep = 22, head = 230, thH = 64, foot = 150;
-  const n = SEDYE_YER.reduce((a, g) => a + g.length, 0); const H = head + thH + n * rowH + (SEDYE_YER.length - 1) * sep + 84 + foot;
-  const cv = document.createElement('canvas'); cv.width = W; cv.height = H; const g = cv.getContext('2d');
+  const S = 2, M = 16, cY = 230, cN = 76, W = M * 2 + cY + cN * 2, rowH = 30, sepH = 12, capH = 34;
+  const n = SEDYE_YER.reduce((a, g) => a + g.length, 0); const H = M * 2 + capH + rowH + n * rowH + (SEDYE_YER.length - 1) * sepH + rowH;
+  const cv = document.createElement('canvas'); cv.width = W * S; cv.height = H * S; const g = cv.getContext('2d'); g.scale(S, S);
   try { await document.fonts.ready; } catch (e) { /* yoksay */ }
-  const css = getComputedStyle(document.documentElement); const font = (css.getPropertyValue('--font-body') || 'sans-serif').trim(); const disp = (css.getPropertyValue('--font-display') || font).trim();
-  g.fillStyle = '#ffffff'; g.fillRect(0, 0, W, H);
-  const X0 = 60, X1 = W - 60, cS = 760, cH = 920; // sütun ortaları
-  g.fillStyle = '#17202b'; g.font = `700 54px ${disp}`; g.fillText('Sedye sayımı', X0, 100);
-  g.fillStyle = '#4a5768'; g.font = `600 34px ${font}`; g.fillText(`${fmtShort(d)} ${DAY_NAMES[parseIso(d).getDay()]} · ${k.vardiya}. Vardiya`, X0, 160);
-  let y = head; g.fillStyle = '#1f5f8b'; g.fillRect(X0, y, X1 - X0, thH);
-  g.fillStyle = '#ffffff'; g.font = `700 30px ${font}`; g.textBaseline = 'middle'; g.fillText('Yer', X0 + 22, y + thH / 2);
-  g.textAlign = 'center'; g.fillText('Sedye', cS, y + thH / 2); g.fillText('Hasta', cH, y + thH / 2); g.textAlign = 'left'; y += thH;
-  let z = 0;
+  const font = (getComputedStyle(document.documentElement).getPropertyValue('--font-body') || 'sans-serif').trim();
+  g.fillStyle = '#ffffff'; g.fillRect(0, 0, W, H); g.textBaseline = 'middle';
+  const xs = [M, M + cY, M + cY + cN, M + cY + cN * 2];
+  const cell = (x, y, w, h, txt, o = {}) => {
+    if (o.bg) { g.fillStyle = o.bg; g.fillRect(x, y, w, h); }
+    g.strokeStyle = '#8c96a3'; g.lineWidth = 1; g.strokeRect(x + 0.5, y + 0.5, w, h);
+    if (txt === '' || txt == null) return;
+    g.fillStyle = o.fg || '#111'; g.font = `${o.w || 500} ${o.size || 14}px ${font}`;
+    if (o.center) { g.textAlign = 'center'; g.fillText(String(txt), x + w / 2, y + h / 2 + 1); g.textAlign = 'left'; } else g.fillText(String(txt), x + 7, y + h / 2 + 1);
+  };
+  let y = M;
+  cell(M, y, W - M * 2, capH, `${fmtShort(d)} ${DAY_NAMES[parseIso(d).getDay()]} · ${k.vardiya}. VARDİYA · SEDYE SAYIMI`, { bg: '#d9e2ec', w: 700, size: 14, center: true }); y += capH;
+  const hd = { bg: '#1f5f8b', fg: '#fff', w: 700, center: true };
+  cell(xs[0], y, cY, rowH, 'Yer', { ...hd, center: false }); cell(xs[1], y, cN, rowH, 'Sedye', hd); cell(xs[2], y, cN, rowH, 'Hasta', hd); y += rowH;
   SEDYE_YER.forEach((grp, gi) => {
-    if (gi) { y += sep; }
-    grp.forEach((yer) => {
-      g.fillStyle = z++ % 2 ? '#f3f6fa' : '#ffffff'; g.fillRect(X0, y, X1 - X0, rowH);
-      g.strokeStyle = '#dde3ea'; g.lineWidth = 1; g.beginPath(); g.moveTo(X0, y + rowH); g.lineTo(X1, y + rowH); g.stroke();
-      const x = v[yer] || {}; g.fillStyle = '#17202b'; g.font = `500 29px ${font}`; g.fillText(yer, X0 + 22, y + rowH / 2);
-      g.font = `700 30px ${font}`; g.textAlign = 'center'; g.fillText(x.s == null ? '' : String(x.s), cS, y + rowH / 2); g.fillText(x.h == null ? '' : String(x.h), cH, y + rowH / 2); g.textAlign = 'left';
-      y += rowH;
-    });
+    if (gi) { cell(xs[0], y, cY, sepH, '', { bg: '#eef1f4' }); cell(xs[1], y, cN, sepH, '', { bg: '#eef1f4' }); cell(xs[2], y, cN, sepH, '', { bg: '#eef1f4' }); y += sepH; }
+    grp.forEach((yer) => { const x = v[yer] || {};
+      cell(xs[0], y, cY, rowH, yer); cell(xs[1], y, cN, rowH, x.s == null ? '' : x.s, { center: true, w: 700 }); cell(xs[2], y, cN, rowH, x.h == null ? '' : x.h, { center: true, w: 700 }); y += rowH; });
   });
-  g.strokeStyle = '#17202b'; g.lineWidth = 3; g.beginPath(); g.moveTo(X0, y + 8); g.lineTo(X1, y + 8); g.stroke();
-  g.fillStyle = '#e6eef7'; g.fillRect(X0, y + 10, X1 - X0, 74); g.fillStyle = '#17202b'; g.font = `800 36px ${disp}`; g.fillText('TOPLAM', X0 + 22, y + 47);
-  g.textAlign = 'center'; g.fillText(String(tp.s), cS, y + 47); g.fillText(String(tp.h), cH, y + 47); g.textAlign = 'left';
-  g.strokeStyle = '#c9d2dc'; g.lineWidth = 1; g.strokeRect(X0, head, X1 - X0, y + 84 - head);
-  g.textBaseline = 'alphabetic'; g.fillStyle = '#6b7685'; g.font = `600 26px ${font}`; g.fillText('Vardiya Listesi', X0, H - 50);
+  const ft = { bg: '#fff2cc', w: 800, size: 15, center: true };
+  cell(xs[0], y, cY, rowH, 'TOPLAM', { ...ft, center: false }); cell(xs[1], y, cN, rowH, tp.s, ft); cell(xs[2], y, cN, rowH, tp.h, ft);
+  g.strokeStyle = '#333'; g.lineWidth = 2; g.strokeRect(M, M, W - M * 2, y + rowH - M);
   return await new Promise((res) => cv.toBlob(res, 'image/png'));
 }
 async function sedyeTablo(id) {
