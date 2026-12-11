@@ -7,7 +7,8 @@ execSync('node tools/build.mjs', { cwd: root, stdio: 'inherit', env: { ...proces
 const out = root + 'dist-server/';
 rmSync(out, { recursive: true, force: true }); mkdirSync(out);
 cpSync(root + 'www/', out, { recursive: true, filter: (p) => !/\/samples\/real-/.test(p) });
-for (const f of ['api.php', 'lib.php', 'push.php', 'yenilikler.json', 'kurulum.php', 'yonetici.php', '.htaccess', 'gizlilik.html', 'oto-liste.php', 'oto-ek.php']) if (existsSync(root + 'server/' + f)) cpSync(root + 'server/' + f, out + f);
+for (const f of ['api.php', 'lib.php', 'push.php', 'yenilikler.json', 'kurulum.php', 'yonetici.php', '.htaccess', 'gizlilik.html']) if (existsSync(root + 'server/' + f)) cpSync(root + 'server/' + f, out + f);
+for (const f of readdirSync(root + 'server').filter(f => /^oto-.*\.php$/.test(f))) cpSync(root + 'server/' + f, out + f); // otomatik yayın/ekleme dosyaları
 // PWA (yalnızca web): ana ekrana ekleme, çevrimdışı açılış. Telefon uygulamasının index.html'ine dokunulmaz.
 for (const f of readdirSync(root + 'server/pwa/')) cpSync(root + 'server/pwa/' + f, out + f);
 {

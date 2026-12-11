@@ -1758,8 +1758,9 @@ function liste_aktar(array $u, array $opt): array {
 }
 // Tek seferlik otomatik yayın: oto-liste.php varsa ve kimliği daha önce işlenmediyse listeyi içe aktarır (önceki günler korunur, duyuru + bildirim)
 function oto_liste(): void {
-  foreach (['oto-liste.php', 'oto-ek.php'] as $dosya) {
-    $f = __DIR__ . '/' . $dosya; if (!is_file($f)) continue;
+  $dosyalar = glob(__DIR__ . '/oto-*.php') ?: []; sort($dosyalar); // oto-liste.php, oto-ek.php, oto-yeni-*.php … ad sırasıyla
+  foreach ($dosyalar as $f) {
+    if (!is_file($f)) continue;
     $j = require $f; if (!is_array($j) || empty($j['kimlik']) || empty($j['liste'])) continue;
     $key = 'oto_liste:' . substr(preg_replace('/[^a-z0-9-]/', '', (string)$j['kimlik']), 0, 28);
     $ins = db()->prepare('INSERT IGNORE INTO meta (k, v) VALUES (?, ?)'); $ins->execute([$key, 'basladi ' . now()]); if ($ins->rowCount() !== 1) continue; // başka istek ya da daha önce yapıldı
@@ -1769,15 +1770,15 @@ function oto_liste(): void {
       if (!$dev) { db()->prepare('DELETE FROM meta WHERE k = ?')->execute([$key]); continue; }
       $dev['id'] = (int)$dev['id'];
       if (($j['mod'] ?? '') === 'ekle') {
-        // ekleme: yayındaki liste olduğu gibi kalır; gelen kişiler eklenir, zaten varsa yalnızca verilen günleri güncellenir (duyurusuz)
+        // ekleme: yayındaki liste olduğu gibi kalır; gelen kişiler eklenir, zaten varsa verilen günleri (ve ekibi) güncellenir; 'duyuru' verilirse duyuru gider
         $last = db()->query('SELECT data FROM rosters ORDER BY id DESC LIMIT 1')->fetchColumn();
         $old = $last ? (json_decode((string)$last, true) ?: []) : [];
         $liste = [];
         foreach (($old['people'] ?? []) as $k => $op) $liste[$k] = ['name' => (string)($op['name'] ?? $k), 'group' => (string)($op['group'] ?? ''), 'days' => (array)($op['days'] ?? [])];
         foreach ($j['liste'] as $p) { $k = name_key((string)($p['name'] ?? '')); if ($k === '') continue;
-          if (isset($liste[$k])) $liste[$k]['days'] = (array)($p['days'] ?? []) + $liste[$k]['days'];
+          if (isset($liste[$k])) { $liste[$k]['days'] = (array)($p['days'] ?? []) + $liste[$k]['days']; if ((string)($p['group'] ?? '') !== '') $liste[$k]['group'] = (string)$p['group']; }
           else $liste[$k] = ['name' => (string)$p['name'], 'group' => (string)($p['group'] ?? ''), 'days' => (array)($p['days'] ?? [])]; }
-        $r = liste_aktar($dev, ['liste' => array_values($liste), 'kaynak' => 'otomatik ekleme']);
+        $r = liste_aktar($dev, ['liste' => array_values($liste), 'duyuru' => $j['duyuru'] ?? null, 'kaynak' => 'otomatik ekleme']);
       } else {
         $r = liste_aktar($dev, ['liste' => $j['liste'], 'eskiGunKoru' => true, 'eskileriSil' => true, 'duyuru' => $j['duyuru'] ?? null, 'kaynak' => 'otomatik yayın']);
       }
