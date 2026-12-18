@@ -2802,7 +2802,7 @@ function viewComplaints() {
 }
 
 function viewAnnouncements() {
-  const list = srv.duyurular;
+  const list = srv.duyurular; // sunucu sırası: sabitlenenler üstte, sonra en yeni
   const compose = canEdit() ? `<div class="card stack">
     <h2 style="font-size:22px">Yeni duyuru</h2>
     <label class="field">Başlık<input id="an-title" maxlength="160" placeholder="Örn. Cuma toplantısı"></label>
