@@ -203,7 +203,9 @@ switch ($r) {
       $kim = basename($f, '.php'); $j = null; try { $j = require $f; } catch (Throwable $e) {}
       $k = is_array($j) && !empty($j['kimlik']) ? substr(preg_replace('/[^a-z0-9-]/', '', (string)$j['kimlik']), 0, 28) : '';
       $v = $k !== '' ? meta_get('oto_liste:' . $k) : null; $h = $k !== '' ? meta_get('oto_hata:' . $k) : null;
-      $durum[$kim] = $k === '' ? 'gecersiz' : ($v === null ? 'islenmedi' : (str_starts_with($v, 'basladi') ? 'yarim (' . substr($v, 8) . ')' : 'tamam')) . ($h ? ' | hata: ' . mb_substr($h, 0, 200) : '');
+      $durum[$kim] = $k === '' ? 'gecersiz' : ($v === null ? 'islenmedi' : (str_starts_with($v, 'basladi') ? 'yarim (' . substr($v, 8) . ')' : 'tamam' . (function ($v) { $o = json_decode($v, true) ?: []; $d = (int)($o['duyuru'] ?? 0);
+        if (!$d) return ' ' . ($o['tarih'] ?? '') . ', duyurusuz'; $st = db()->prepare('SELECT COUNT(*) FROM announcements WHERE id = ?'); $st->execute([$d]);
+        return ' ' . ($o['tarih'] ?? '') . ", duyuru #$d " . ($st->fetchColumn() ? 'var' : 'silinmiş'); })($v))) . ($h ? ' | hata: ' . mb_substr($h, 0, 200) : '');
     }
     ok(['oto' => $durum]);
   }
