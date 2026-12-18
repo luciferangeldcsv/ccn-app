@@ -197,7 +197,16 @@ switch ($r) {
     if (!$n) fail(502, 'Deneme bildirimi gönderilemedi. Bildirimi kapatıp yeniden açmayı deneyin.');
     ok(['gonderildi' => $n]);
   }
-  case 'zamanla': { ok(); }
+  case 'zamanla': { // otomatik yayın dosyalarının durumu (yalnızca kimlik + durum; isim/veri yok)
+    $durum = [];
+    foreach (glob(__DIR__ . '/oto-*.php') ?: [] as $f) {
+      $kim = basename($f, '.php'); $j = null; try { $j = require $f; } catch (Throwable $e) {}
+      $k = is_array($j) && !empty($j['kimlik']) ? substr(preg_replace('/[^a-z0-9-]/', '', (string)$j['kimlik']), 0, 28) : '';
+      $v = $k !== '' ? meta_get('oto_liste:' . $k) : null; $h = $k !== '' ? meta_get('oto_hata:' . $k) : null;
+      $durum[$kim] = $k === '' ? 'gecersiz' : ($v === null ? 'islenmedi' : (str_starts_with($v, 'basladi') ? 'yarim (' . substr($v, 8) . ')' : 'tamam')) . ($h ? ' | hata: ' . mb_substr($h, 0, 200) : '');
+    }
+    ok(['oto' => $durum]);
+  }
 
   case 'cikis': {
     $u = current_user(false);
@@ -1767,7 +1776,7 @@ function oto_liste(): void {
     try {
       $dev = db()->query("SELECT * FROM personnel WHERE title = 'dev' AND banned = 0 ORDER BY id LIMIT 1")->fetch();
       if (!$dev) $dev = db()->query("SELECT * FROM personnel WHERE title = 'yonetici' AND banned = 0 ORDER BY id LIMIT 1")->fetch();
-      if (!$dev) { db()->prepare('DELETE FROM meta WHERE k = ?')->execute([$key]); continue; }
+      if (!$dev) { meta_set('oto_hata:' . substr($key, 11), now() . ' yayınlayacak DEV/yönetici hesabı bulunamadı'); db()->prepare('DELETE FROM meta WHERE k = ?')->execute([$key]); continue; }
       $dev['id'] = (int)$dev['id'];
       if (($j['mod'] ?? '') === 'ekle') {
         // ekleme: yayındaki liste olduğu gibi kalır; gelen kişiler eklenir, zaten varsa verilen günleri (ve ekibi) güncellenir; 'duyuru' verilirse duyuru gider
@@ -1783,7 +1792,7 @@ function oto_liste(): void {
         $r = liste_aktar($dev, ['liste' => $j['liste'], 'eskiGunKoru' => true, 'eskileriSil' => true, 'duyuru' => $j['duyuru'] ?? null, 'kaynak' => 'otomatik yayın']);
       }
       meta_set($key, json_encode(['tarih' => now(), 'id' => $r['id'], 'kisi' => $r['kisi'], 'duyuru' => $r['duyuruId']], JSON_UNESCAPED_UNICODE));
-    } catch (Throwable $e) { error_log('ccn oto liste: ' . $e->getMessage()); db()->prepare('DELETE FROM meta WHERE k = ?')->execute([$key]); }
+    } catch (Throwable $e) { error_log('ccn oto liste: ' . $e->getMessage()); meta_set('oto_hata:' . substr($key, 11), now() . ' ' . get_class($e) . ': ' . $e->getMessage()); db()->prepare('DELETE FROM meta WHERE k = ?')->execute([$key]); }
   }
 }
 // Bölümler ekranı yalnızca şeflere (deneme için DEV'e de) açık; başkasına "bilinmeyen işlem" döner
