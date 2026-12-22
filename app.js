@@ -914,7 +914,7 @@ function dataRange(src) {
 }
 
 // ---------- Yönlendirme ----------
-const VIEWS = ['gunluk', 'ara', 'cizelge', 'yukle', 'gorev', 'duyuru', 'egitim', 'sikayet', 'personel', 'ayarlar', 'bolum', 'yoklama', 'notlar', 'sedye'];
+const VIEWS = ['gunluk', 'ara', 'cizelge', 'yukle', 'gorev', 'duyuru', 'egitim', 'sikayet', 'personel', 'ayarlar', 'bolum', 'yoklama', 'notlar', 'sedye', 'hastane'];
 // sekmeler kullanıcının rolüne göre
 function tabList() {
   if (!SERVER) return ['gunluk', 'ara', 'cizelge', 'yukle', 'ayarlar'];
@@ -924,7 +924,7 @@ function tabList() {
 // Bölümler (deneme): yalnızca web panelinin sol menüsünde, yalnızca şefler
 const canAreas = () => SERVER && !!auth && !NATIVE && !!auth.ben && ['sef', 'dev'].includes(auth.ben.unvan); // yalnızca şefler (deneme için DEV)
 const canRoll = () => SERVER && !!auth && canEdit() && !NATIVE; // yoklama: şef ve üstü, web paneli
-const allowedView = (v) => VIEWS.includes(v) && (v === 'ara' || (v === 'bolum' ? canAreas() : v === 'yoklama' || v === 'sedye' ? canRoll() : v === 'notlar' ? !!(SERVER && auth) : tabList().includes(v)));
+const allowedView = (v) => VIEWS.includes(v) && (v === 'ara' || v === 'hastane' || (v === 'bolum' ? canAreas() : v === 'yoklama' || v === 'sedye' ? canRoll() : v === 'notlar' ? !!(SERVER && auth) : tabList().includes(v)));
 function go(view) {
   ui.view = allowedView(view) ? view : 'gunluk'; render(); window.scrollTo(0, 0);
   try { if (location.hash !== '#' + ui.view) location.hash = ui.view; } catch (e) { /* çerçeve izin vermezse yoksay */ }
@@ -942,7 +942,7 @@ TAB_ICON.gorev = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" str
 TAB_ICON.egitim = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M2 5.5A2.5 2.5 0 0 1 4.5 3H11v17H4.5A2.5 2.5 0 0 0 2 22.5z"/><path d="M22 5.5A2.5 2.5 0 0 0 19.5 3H13v17h6.5a2.5 2.5 0 0 1 2.5 2.5z"/></svg>';
 TAB_ICON.sikayet = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15a2 2 0 0 1-2 2H8l-5 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/><path d="M12 7v4M12 14h.01"/></svg>';
 TAB_ICON.personel = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="9" cy="8" r="3.5"/><path d="M2.5 20a6.5 6.5 0 0 1 13 0"/><path d="M16 4.5a3.5 3.5 0 0 1 0 7M18.5 20a6.5 6.5 0 0 0-3-5.5"/></svg>';
-const TAB_LABEL = { sedye: 'Sedye sayımı', notlar: 'Notlarım', yoklama: 'Yoklama', bolum: 'Bölümler (deneme)', gunluk: 'Günlük', ara: 'Kişi Ara', cizelge: 'Çizelge', yukle: 'Liste Yükle', gorev: 'Görevler', duyuru: 'Duyurular', egitim: 'Eğitimler', sikayet: 'Şikayet', personel: 'Personel', ayarlar: 'Ayarlar' };
+const TAB_LABEL = { hastane: 'Hastane bilgileri', sedye: 'Sedye sayımı', notlar: 'Notlarım', yoklama: 'Yoklama', bolum: 'Bölümler (deneme)', gunluk: 'Günlük', ara: 'Kişi Ara', cizelge: 'Çizelge', yukle: 'Liste Yükle', gorev: 'Görevler', duyuru: 'Duyurular', egitim: 'Eğitimler', sikayet: 'Şikayet', personel: 'Personel', ayarlar: 'Ayarlar' };
 $tabs.addEventListener('click', (e) => { const b = e.target.closest('.tab'); if (b) go(b.dataset.view); });
 function unreadCount() { const seen = prefs.seenAnn || 0; const n = srv.duyurular.filter((a) => a.id > seen).length; setBadge(n); return n; }
 let lastBadge = -1;
@@ -990,11 +990,11 @@ function renderTabs() {
 }
 
 // Sol menü: Günlük ve Çizelge üstte; diğerleri başlıklı sabit gruplarda
-const SIDE_GRUP = [['sef', 'Şef araçları', ['bolum', 'yoklama', 'sedye']], ['liste', 'Liste', ['yukle']], ['iletisim', 'İletişim', ['gorev', 'duyuru', 'egitim', 'sikayet']], ['kisisel', 'Kişisel', ['notlar', 'ayarlar']]];
+const SIDE_GRUP = [['sef', 'Şef araçları', ['bolum', 'yoklama', 'sedye']], ['liste', 'Liste', ['yukle']], ['iletisim', 'İletişim', ['gorev', 'duyuru', 'egitim', 'sikayet']], ['kisisel', 'Kişisel', ['notlar', 'ayarlar']], ['bilgi', 'Hastane', ['hastane']]];
 function sideGroups(un) {
-  const tl = tabList(); const var_ = (v) => (v === 'bolum' ? canAreas() : v === 'yoklama' || v === 'sedye' ? canRoll() : v === 'notlar' ? !!(SERVER && auth) : tl.includes(v));
+  const tl = tabList(); const var_ = (v) => (v === 'hastane' ? true : v === 'bolum' ? canAreas() : v === 'yoklama' || v === 'sedye' ? canRoll() : v === 'notlar' ? !!(SERVER && auth) : tl.includes(v));
   const rozet = (v) => (v === 'duyuru' ? un || 0 : v === 'sikayet' ? srv.sikayetAcik || 0 : 0);
-  const btn = (v) => `<button type="button" data-view="${v}" aria-current="${v === ui.view ? 'page' : 'false'}">${TAB_ICON[v] || ''}<span>${TAB_LABEL[v]}</span>${rozet(v) ? `<span class="badge">${rozet(v)}</span>` : ''}</button>`;
+  const btn = (v) => `<button type="button" data-view="${v}" aria-current="${v === ui.view ? 'page' : 'false'}">${TAB_ICON[v] || (v === 'hastane' ? '<span class="side-emo" aria-hidden="true">🏥</span>' : '')}<span>${TAB_LABEL[v]}</span>${rozet(v) ? `<span class="badge">${rozet(v)}</span>` : ''}</button>`;
   // gruplar sabit: başlık + her zaman açık sekmeler (açılır/kapanır değil)
   const grup = (id, ad, ic) => `<div class="side-grp"><div class="side-sub">${ad}</div><nav class="side-nav">${ic}</nav></div>`;
   let out = `<nav class="side-nav">${['gunluk', 'cizelge'].filter(var_).map(btn).join('')}</nav>`;
@@ -1026,7 +1026,7 @@ function render() {
   if (isDirty() && ui.view !== 'yukle') banner += canPublish()
     ? `<div class="banner pub"><p><b>Hazırlanan liste henüz yayında değil.</b> Personel siz “Yayınla” deyince görür.${srv.conflict ? ' <b>Dikkat:</b> başka bir yönetici bu arada yeni liste yayınladı; yayınlarsanız onun yerine geçer.' : ''}</p><button class="btn primary" data-act="publish">${ICON_UPLOAD}Yayınla</button>${ui.view !== 'cizelge' ? '<button class="btn" data-act="goto" data-view="cizelge">Çizelgeye git</button>' : ''}</div>`
     : `<div class="banner pub"><p><b>Hazırladığınız liste henüz yayında değil.</b> “Onaya gönder” deyince müdür ya da yönetici kontrol edip yayınlar.${srv.taslak && auth && srv.taslak.kimId === auth.ben.id && srv.taslak.onay ? ' <b>Onaya gönderildi</b> (' + fmtWhen(srv.taslak.tarih) + ').' : ''}</p><button class="btn primary" data-act="send-approval">${ICON_UPLOAD}Onaya gönder</button>${ui.view !== 'cizelge' ? '<button class="btn" data-act="goto" data-view="cizelge">Çizelgeye git</button>' : ''}</div>`;
-  const views = { sedye: viewStretcher, notlar: viewNotes, yoklama: viewRoll, bolum: viewAreas, gunluk: viewDaily, ara: viewSearch, cizelge: viewGrid, yukle: viewUpload, gorev: viewTasks, duyuru: viewAnnouncements, egitim: viewTraining, sikayet: viewComplaints, personel: viewPersonnel, ayarlar: viewSettings };
+  const views = { hastane: viewHospital, sedye: viewStretcher, notlar: viewNotes, yoklama: viewRoll, bolum: viewAreas, gunluk: viewDaily, ara: viewSearch, cizelge: viewGrid, yukle: viewUpload, gorev: viewTasks, duyuru: viewAnnouncements, egitim: viewTraining, sikayet: viewComplaints, personel: viewPersonnel, ayarlar: viewSettings };
   $app.innerHTML = banner + views[ui.view]();
   bindView();
 }
@@ -2184,6 +2184,7 @@ function bindView() {
   if (ui.view === 'bolum') bindAreas();
   if (ui.view === 'yoklama') bindRoll();
   if (ui.view === 'notlar') bindNotes();
+  if (ui.view === 'hastane') bindHospital();
   if (ui.view === 'sedye') bindStretcher();
   if (ui.view === 'egitim') bindTraining();
   if (ui.view === 'sikayet') bindComplaints();
@@ -3388,6 +3389,24 @@ async function loadNotes() {
   try { srv.notlar = (await api('notlar')).notlar || []; } catch (e) { srv.notlar = []; srv.notHata = e.message; }
   srv.notYuk = false; if (ui.view === 'notlar') render();
 }
+// Hastane bilgileri (Ankara Bilkent Şehir Hastanesi kuleleri); yalnızca bilgi, veri toplamaz
+const HASTANE_KULE = [
+  ['MH1', 'Genel Hastane', 'Genel hastane kulesi'],
+  ['MH2', 'Kalp ve Damar Hastanesi', 'Kardiyoloji ve kalp-damar cerrahisi'],
+  ['MH3', 'Nöroloji – Ortopedi Hastanesi', 'Nöroloji, beyin cerrahisi ve ortopedi'],
+  ['MH4', 'Çocuk Hastanesi', 'Pediatri kulesi'],
+  ['MH5', 'Kadın Doğum Hastanesi', 'Kadın hastalıkları ve doğum'],
+  ['MH6', 'Onkoloji Hastanesi', 'Kanser tanı ve tedavi'],
+];
+const hsFold = (t) => String(t).toLocaleLowerCase('tr').replace(/[çğıöşüâîû]/g, (c) => FOLD[c]).replace(/[^a-z0-9]/g, '');
+function viewHospital() {
+  const q = hsFold(ui.hsAra || '');
+  const list = HASTANE_KULE.filter((k) => !q || hsFold(k.join(' ')).includes(q));
+  return `<div class="card stack"><h2 style="font-size:22px">🏥 Ankara Bilkent Şehir Hastanesi</h2>
+    <label class="field">Ara<input id="hs-ara" value="${esc(ui.hsAra || '')}" placeholder="Örn. MH4, çocuk, onkoloji" autocomplete="off"></label></div>
+    ${list.length ? list.map(([kod, ad, acik]) => `<div class="card hs-kule"><span class="hs-kod">${kod}</span><div><b>${esc(ad)}</b><div class="small muted">${esc(acik)}</div></div></div>`).join('') : '<div class="card"><p class="empty" style="margin:0">Sonuç yok.</p></div>'}`;
+}
+function bindHospital() { const i = document.getElementById('hs-ara'); if (!i) return; i.oninput = () => { ui.hsAra = i.value; const pos = i.selectionStart; render(); const j = document.getElementById('hs-ara'); if (j) { j.focus(); try { j.setSelectionRange(pos, pos); } catch (e) {} } }; }
 function viewNotes() {
   if (!srv.notlar) { loadNotes(); return '<div class="card"><p class="muted" style="margin:0">Notlar yükleniyor…</p></div>'; }
   const q = (ui.notQ || '').toLocaleLowerCase('tr');
