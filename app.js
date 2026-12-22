@@ -3399,6 +3399,15 @@ const HASTANE_KULE = [
   { kod: 'MH4', ad: 'Çocuk Hastanesi', kisa: 'Pediatri kulesi', yatak: 622, kapsam: 'Çocuk sağlığı ve hastalıkları ile çocuk yan dalları.' },
   { kod: 'MH5', ad: 'Kadın Doğum Hastanesi', kisa: 'Kadın hastalıkları ve doğum', yatak: 563, kapsam: 'Kadın hastalıkları ve doğum.' },
   { kod: 'MH6', ad: 'Onkoloji Hastanesi', kisa: 'Kanser tanı ve tedavi', yatak: 581, kapsam: 'Kanser tanı ve tedavisi.' },
+  { kod: 'ACİL', ad: 'Acil Servis', kisa: 'Kırmızı, sarı ve yeşil alan', yatak: 0, kapsam: 'Hastalar triyajda renk kodu alır ve durumuna göre kırmızı, sarı ya da yeşil alana yönlendirilir.' },
+];
+// Acil alanları (kullanıcıdan): oda × odadaki hasta = kapasite
+const HASTANE_ACIL = [
+// not: triyaj alanlarının genel tanımı (Sağlık Bakanlığı acil triyaj sistemi; hastaneye özel değil)
+  { ad: 'Kırmızı Alan 1', oda: 12, kisi: 2, not: 'Hayati tehlikesi olan, hemen müdahale gereken kritik hastalar.' },
+  { ad: 'Kırmızı Alan 2', oda: 12, kisi: 2, not: 'Hayati tehlikesi olan, hemen müdahale gereken kritik hastalar.' },
+  { ad: 'Sarı Alan', alt: ['Gözlem 5', 'Gözlem 6', 'Gözlem 7', 'Gözlem 8'], not: 'Durumu ciddi ama hayati tehlikesi daha az olan, tetkik ve gözlem gereken hastalar.' },
+  { ad: 'Yeşil Alan', alt: ['Gözlem 1', 'Gözlem 2 (travma)', 'Gözlem 3', 'Gözlem 4'], not: 'Genel durumu stabil, ayakta tedavi edilebilecek hastalar. CPR odası ve Acil Eko odası bu alandadır.' },
 ];
 // Birimler ve yol tarifi; kule: ilgili kulenin kodu (detayda listelenir), '' = genel
 const HASTANE_BIRIM = [
@@ -3408,31 +3417,35 @@ const HASTANE_BIRIM = [
   { ad: 'MH3 Girişimsel Radyoloji (DSA)', yer: 'Zemin kat, MH3 karşısında', kule: 'MH3' },
   { ad: 'Ameliyathaneler', yer: 'Her kulenin ameliyathanesi 1. katta, o kulenin karşısında', kule: '*' },
   { ad: 'Göğüs Yoğun Bakım ve arenalar', yer: '1. kat, MH1 karşısındaki koridorda sol tarafta', kule: 'MH1' },
-  { ad: 'Acil Eko odası', yer: 'Acil, Yeşil alan CPR odasının arkasında', kule: '' },
+  { ad: 'Acil Eko odası', yer: 'Acil, Yeşil alan CPR odasının arkasında', kule: 'ACİL' },
   { ad: 'Yoğun Bakım Eko odası', yer: '1. kat, Göğüs Yoğun Bakım\'ın yanında', kule: 'MH1' },
-  { ad: 'Heliport ambulans', yer: 'Acil\'in üstünde, 2. kat', kule: '' },
+  { ad: 'Heliport ambulans', yer: 'Acil\'in üstünde, 2. kat', kule: 'ACİL' },
   { ad: 'KVC Yoğun Bakım', yer: 'Anjiyo asansöründen 1. kata çık → sağ → tekrar sağ', kule: 'MH2' },
   { ad: 'Anjiyo', yer: 'Anjiyo asansöründen 1. kata çık → sağ → düz → sol', kule: 'MH2' },
 ];
 const hsFold = (t) => String(t).toLocaleLowerCase('tr').replace(/[çğıöşüâîû]/g, (c) => FOLD[c]).replace(/[^a-z0-9]/g, '');
+const hsAcilHtml = (a) => `<div class="hs-birim"><b>${esc(a.ad)}</b><div class="small">${a.alt ? `${a.alt.length} gözlem: ${a.alt.map(esc).join(', ')}` : `${a.oda} oda · odada ${a.kisi} hasta · toplam ${a.oda * a.kisi} hasta`}</div>${a.not ? `<div class="small muted">${esc(a.not)}</div>` : ''}</div>`;
 const hsBirimHtml = (b) => `<div class="hs-birim"><b>${esc(b.ad)}</b><div class="small muted">📍 ${esc(b.yer)}</div></div>`;
 function viewHospital() {
   const q = hsFold(ui.hsAra || '');
   const kule = HASTANE_KULE.filter((k) => !q || hsFold(`${k.kod} ${k.ad} ${k.kisa} ${k.kapsam}`).includes(q));
   const birim = HASTANE_BIRIM.filter((b) => !q || hsFold(`${b.ad} ${b.yer} ${b.kule}`).includes(q));
+  const acil = HASTANE_ACIL.filter((a) => q && hsFold(`acil ${a.ad} ${(a.alt || []).join(' ')} ${a.not || ''}`).includes(q));
   return `<div class="card stack"><h2 style="font-size:22px">🏥 Ankara Bilkent Şehir Hastanesi</h2>
     <label class="field">Ara<input id="hs-ara" value="${esc(ui.hsAra || '')}" placeholder="Örn. MH4, endoskopi, eko, anjiyo" autocomplete="off"></label>
     <p class="small muted" style="margin:0">Ayrıntı için kuleye dokunun.</p></div>
     ${kule.map((k) => `<button type="button" class="card hs-kule" data-act="hs-kule" data-kod="${k.kod}"><span class="hs-kod">${k.kod}</span><div style="flex:1"><b>${esc(k.ad)}</b><div class="small muted">${esc(k.kisa)}</div></div><span class="muted" aria-hidden="true">›</span></button>`).join('')}
     ${birim.length ? `<div class="card stack"><h3 style="margin:0">Birimler ve yol tarifi</h3>${birim.map(hsBirimHtml).join('')}</div>` : ''}
-    ${!kule.length && !birim.length ? '<div class="card"><p class="empty" style="margin:0">Sonuç yok.</p></div>' : ''}`;
+    ${acil.length ? `<div class="card stack"><h3 style="margin:0">Acil alanları</h3>${acil.map(hsAcilHtml).join('')}</div>` : ''}
+    ${!kule.length && !birim.length && !acil.length ? '<div class="card"><p class="empty" style="margin:0">Sonuç yok.</p></div>' : ''}`;
 }
 function hsKuleSheet(kod) {
   const k = HASTANE_KULE.find((x) => x.kod === kod); if (!k) return;
-  const birim = HASTANE_BIRIM.filter((b) => b.kule === kod || b.kule === '*');
+  const birim = HASTANE_BIRIM.filter((b) => b.kule === kod || (b.kule === '*' && kod !== 'ACİL'));
   sheet(`<div class="row" style="gap:12px;align-items:center;margin-bottom:10px"><span class="hs-kod">${k.kod}</span><h3 style="margin:0">${esc(k.ad)}</h3></div>
     <p style="margin:0 0 8px">${esc(k.kapsam)}</p>
-    <p class="small muted" style="margin:0 0 12px">Yatak sayısı: <b>${k.yatak}</b> (Sağlık Bakanlığı verisi)</p>
+    ${k.yatak ? `<p class="small muted" style="margin:0 0 12px">Yatak sayısı: <b>${k.yatak}</b> (Sağlık Bakanlığı verisi)</p>` : ''}
+    ${kod === 'ACİL' ? `<h4 style="margin:0 0 6px">Alanlar</h4><div class="stack" style="margin-bottom:12px">${HASTANE_ACIL.map(hsAcilHtml).join('')}</div>` : ''}
     ${birim.length ? `<h4 style="margin:0 0 6px">Bu kuleyle ilgili birimler</h4><div class="stack">${birim.map(hsBirimHtml).join('')}</div>` : ''}
     <div class="row" style="margin-top:14px"><button class="btn" data-x="1">Kapat</button></div>`);
 }
