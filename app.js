@@ -2332,6 +2332,7 @@ const actions = {
     try { const j = await api('sedye-kaydet', { id: E.id, vardiya: E.vardiya, veri: E.veri }); E.id = j.id; E.degisti = false; srv.sedye = null; await loadStretcher(ui.sedyeTarih);
       const k = sedyeKayit(j.id); if (k) Object.assign(E, { olusturan: k.olusturan, zaman: k.tarih }); toast('Sayım kaydedildi'); render(); }
     catch (e) { el.disabled = false; toast(e.message); } },
+  'hs-kule': (el) => hsKuleSheet(el.dataset.kod),
   'sd-gecmis': async () => { let j; try { j = await api('sedye-gecmis'); } catch (e) { toast(e.message); return; }
     const g = j.gunler || [];
     sheet(`<h3 style="margin:0 0 10px">Eski sedye kayıtlarım</h3>${g.length ? `<div class="stack" style="max-height:60vh;overflow:auto">${g.map((x) => `<button class="btn" style="justify-content:space-between;width:100%;text-align:left" data-gun="${x.tarih}"><span><b>${fmtShort(x.tarih)}</b> <span class="small muted">${DAY_NAMES[parseIso(x.tarih).getDay()]} · ${x.sayi} sayım</span></span><span class="small">Sedye <b>${x.sedye}</b> · Hasta <b>${x.hasta}</b></span></button>`).join('')}</div>` : '<p class="muted" style="margin:0">Henüz kaydın yok.</p>'}<div class="row" style="margin-top:12px"><button class="btn" data-x="1">Kapat</button></div>`,
@@ -3389,22 +3390,51 @@ async function loadNotes() {
   try { srv.notlar = (await api('notlar')).notlar || []; } catch (e) { srv.notlar = []; srv.notHata = e.message; }
   srv.notYuk = false; if (ui.view === 'notlar') render();
 }
-// Hastane bilgileri (Ankara Bilkent Şehir Hastanesi kuleleri); yalnızca bilgi, veri toplamaz
+// Hastane bilgileri (Ankara Bilkent Şehir Hastanesi); yalnızca bilgi, veri toplamaz.
+// Kule kapsamı ve yatak sayıları açık kaynaklardan (Sağlık Bakanlığı hastane sayfası); birim konumları kullanıcıdan.
 const HASTANE_KULE = [
-  ['MH1', 'Genel Hastane', 'Genel hastane kulesi'],
-  ['MH2', 'Kalp ve Damar Hastanesi', 'Kardiyoloji ve kalp-damar cerrahisi'],
-  ['MH3', 'Nöroloji – Ortopedi Hastanesi', 'Nöroloji, beyin cerrahisi ve ortopedi'],
-  ['MH4', 'Çocuk Hastanesi', 'Pediatri kulesi'],
-  ['MH5', 'Kadın Doğum Hastanesi', 'Kadın hastalıkları ve doğum'],
-  ['MH6', 'Onkoloji Hastanesi', 'Kanser tanı ve tedavi'],
+  { kod: 'MH1', ad: 'Genel Hastane', kisa: 'Genel hastane kulesi', yatak: 717, kapsam: 'Temel dahili ve cerrahi branşlar.' },
+  { kod: 'MH2', ad: 'Kalp ve Damar Hastanesi', kisa: 'Kardiyoloji ve kalp-damar cerrahisi', yatak: 534, kapsam: 'Kardiyoloji, kalp ve damar cerrahisi (KVC) ve damar içi girişimler.' },
+  { kod: 'MH3', ad: 'Nöroloji – Ortopedi Hastanesi', kisa: 'Nöroloji, beyin cerrahisi ve ortopedi', yatak: 570, kapsam: 'Nörolojik bilimler (nöroloji, beyin cerrahisi), ortopedi ve travmatoloji.' },
+  { kod: 'MH4', ad: 'Çocuk Hastanesi', kisa: 'Pediatri kulesi', yatak: 622, kapsam: 'Çocuk sağlığı ve hastalıkları ile çocuk yan dalları.' },
+  { kod: 'MH5', ad: 'Kadın Doğum Hastanesi', kisa: 'Kadın hastalıkları ve doğum', yatak: 563, kapsam: 'Kadın hastalıkları ve doğum.' },
+  { kod: 'MH6', ad: 'Onkoloji Hastanesi', kisa: 'Kanser tanı ve tedavi', yatak: 581, kapsam: 'Kanser tanı ve tedavisi.' },
+];
+// Birimler ve yol tarifi; kule: ilgili kulenin kodu (detayda listelenir), '' = genel
+const HASTANE_BIRIM = [
+  { ad: 'Endoskopi 1-2-3-4', yer: '1. kat, MH1 karşısında', kule: 'MH1' },
+  { ad: 'Endoskopi 5-6', yer: '1. kat, MH5 karşısında', kule: 'MH5' },
+  { ad: 'MH6 Girişimsel Radyoloji (DSA)', yer: 'Endoskopi 5\'in içinde (1. kat, MH5 karşısı)', kule: 'MH6' },
+  { ad: 'MH3 Girişimsel Radyoloji (DSA)', yer: 'Zemin kat, MH3 karşısında', kule: 'MH3' },
+  { ad: 'Ameliyathaneler', yer: 'Her kulenin ameliyathanesi 1. katta, o kulenin karşısında', kule: '*' },
+  { ad: 'Göğüs Yoğun Bakım ve arenalar', yer: '1. kat, MH1 karşısındaki koridorda sol tarafta', kule: 'MH1' },
+  { ad: 'Acil Eko odası', yer: 'Acil, Yeşil alan CPR odasının arkasında', kule: '' },
+  { ad: 'Yoğun Bakım Eko odası', yer: '1. kat, Göğüs Yoğun Bakım\'ın yanında', kule: 'MH1' },
+  { ad: 'Heliport ambulans', yer: 'Acil\'in üstünde, 2. kat', kule: '' },
+  { ad: 'KVC Yoğun Bakım', yer: 'Anjiyo asansöründen 1. kata çık → sağ → tekrar sağ', kule: 'MH2' },
+  { ad: 'Anjiyo', yer: 'Anjiyo asansöründen 1. kata çık → sağ → düz → sol', kule: 'MH2' },
 ];
 const hsFold = (t) => String(t).toLocaleLowerCase('tr').replace(/[çğıöşüâîû]/g, (c) => FOLD[c]).replace(/[^a-z0-9]/g, '');
+const hsBirimHtml = (b) => `<div class="hs-birim"><b>${esc(b.ad)}</b><div class="small muted">📍 ${esc(b.yer)}</div></div>`;
 function viewHospital() {
   const q = hsFold(ui.hsAra || '');
-  const list = HASTANE_KULE.filter((k) => !q || hsFold(k.join(' ')).includes(q));
+  const kule = HASTANE_KULE.filter((k) => !q || hsFold(`${k.kod} ${k.ad} ${k.kisa} ${k.kapsam}`).includes(q));
+  const birim = HASTANE_BIRIM.filter((b) => !q || hsFold(`${b.ad} ${b.yer} ${b.kule}`).includes(q));
   return `<div class="card stack"><h2 style="font-size:22px">🏥 Ankara Bilkent Şehir Hastanesi</h2>
-    <label class="field">Ara<input id="hs-ara" value="${esc(ui.hsAra || '')}" placeholder="Örn. MH4, çocuk, onkoloji" autocomplete="off"></label></div>
-    ${list.length ? list.map(([kod, ad, acik]) => `<div class="card hs-kule"><span class="hs-kod">${kod}</span><div><b>${esc(ad)}</b><div class="small muted">${esc(acik)}</div></div></div>`).join('') : '<div class="card"><p class="empty" style="margin:0">Sonuç yok.</p></div>'}`;
+    <label class="field">Ara<input id="hs-ara" value="${esc(ui.hsAra || '')}" placeholder="Örn. MH4, endoskopi, eko, anjiyo" autocomplete="off"></label>
+    <p class="small muted" style="margin:0">Ayrıntı için kuleye dokunun.</p></div>
+    ${kule.map((k) => `<button type="button" class="card hs-kule" data-act="hs-kule" data-kod="${k.kod}"><span class="hs-kod">${k.kod}</span><div style="flex:1"><b>${esc(k.ad)}</b><div class="small muted">${esc(k.kisa)}</div></div><span class="muted" aria-hidden="true">›</span></button>`).join('')}
+    ${birim.length ? `<div class="card stack"><h3 style="margin:0">Birimler ve yol tarifi</h3>${birim.map(hsBirimHtml).join('')}</div>` : ''}
+    ${!kule.length && !birim.length ? '<div class="card"><p class="empty" style="margin:0">Sonuç yok.</p></div>' : ''}`;
+}
+function hsKuleSheet(kod) {
+  const k = HASTANE_KULE.find((x) => x.kod === kod); if (!k) return;
+  const birim = HASTANE_BIRIM.filter((b) => b.kule === kod || b.kule === '*');
+  sheet(`<div class="row" style="gap:12px;align-items:center;margin-bottom:10px"><span class="hs-kod">${k.kod}</span><h3 style="margin:0">${esc(k.ad)}</h3></div>
+    <p style="margin:0 0 8px">${esc(k.kapsam)}</p>
+    <p class="small muted" style="margin:0 0 12px">Yatak sayısı: <b>${k.yatak}</b> (Sağlık Bakanlığı verisi)</p>
+    ${birim.length ? `<h4 style="margin:0 0 6px">Bu kuleyle ilgili birimler</h4><div class="stack">${birim.map(hsBirimHtml).join('')}</div>` : ''}
+    <div class="row" style="margin-top:14px"><button class="btn" data-x="1">Kapat</button></div>`);
 }
 function bindHospital() { const i = document.getElementById('hs-ara'); if (!i) return; i.oninput = () => { ui.hsAra = i.value; const pos = i.selectionStart; render(); const j = document.getElementById('hs-ara'); if (j) { j.focus(); try { j.setSelectionRange(pos, pos); } catch (e) {} } }; }
 function viewNotes() {
