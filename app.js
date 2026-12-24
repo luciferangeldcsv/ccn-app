@@ -1246,8 +1246,14 @@ document.addEventListener('keydown', (e) => { if (e.key === 'Escape' && luci.ope
 // ---------- Günlük görünüm ----------
 // OFF / rapor / izin günü hangi vardiyanın sayılır: kişinin bu günden sonra ilk çalıştığı vardiya
 // (3. vardiyadan çıkıp OFF sonrası 1. vardiyaya başlayanın OFF'u 1. vardiya OFF'udur); sonrası yoksa önceki vardiyası
+// Listeler 14 günlük dönemlerle gelir (28.11.2026, 12.12, 26.12 …). OFF/izin günü önce kendi döneminin vardiyasına bakar,
+// böylece dönem sonundaki OFF bir sonraki dönemin vardiyasıyla karışmaz.
+const DONEM_BASI = '2026-11-28';
+function donemOf(date) { const n = Math.round((parseIso(date) - parseIso(DONEM_BASI)) / 864e5); return Math.floor(n / 14); }
 function absenceShift(p, date) {
   const isShift = (c) => c === '1' || c === '2' || c === '3';
+  const dn = donemOf(date);
+  for (let i = 1; i <= 13; i++) for (const d of [addDays(date, -i), addDays(date, i)]) { const c = p.days[d]; if (isShift(c) && donemOf(d) === dn) return c; }
   for (let i = 1; i <= 31; i++) { const c = p.days[addDays(date, i)]; if (isShift(c)) return c; }
   for (let i = 1; i <= 31; i++) { const c = p.days[addDays(date, -i)]; if (isShift(c)) return c; }
   return p.group || '';
