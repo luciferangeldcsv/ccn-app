@@ -1783,7 +1783,7 @@ function oto_liste(): void {
   $dosyalar = glob(__DIR__ . '/oto-*.php') ?: []; sort($dosyalar); // oto-liste.php, oto-ek.php, oto-yeni-*.php … ad sırasıyla
   foreach ($dosyalar as $f) {
     if (!is_file($f)) continue;
-    $j = require $f; if (!is_array($j) || empty($j['kimlik']) || empty($j['liste'])) continue;
+    $j = require $f; if (!is_array($j) || empty($j['kimlik']) || (empty($j['liste']) && ($j['mod'] ?? '') !== 'duyuru')) continue;
     $key = 'oto_liste:' . substr(preg_replace('/[^a-z0-9-]/', '', (string)$j['kimlik']), 0, 28);
     $ins = db()->prepare('INSERT IGNORE INTO meta (k, v) VALUES (?, ?)'); $ins->execute([$key, 'basladi ' . now()]); if ($ins->rowCount() !== 1) continue; // başka istek ya da daha önce yapıldı
     try {
@@ -1791,7 +1791,23 @@ function oto_liste(): void {
       if (!$dev) $dev = db()->query("SELECT * FROM personnel WHERE title = 'yonetici' AND banned = 0 ORDER BY id LIMIT 1")->fetch();
       if (!$dev) { meta_set('oto_hata:' . substr($key, 11), now() . ' yayınlayacak DEV/yönetici hesabı bulunamadı'); db()->prepare('DELETE FROM meta WHERE k = ?')->execute([$key]); continue; }
       $dev['id'] = (int)$dev['id'];
-      if (($j['mod'] ?? '') === 'ekle') {
+      if (($j['mod'] ?? '') === 'duyuru') {
+        // yalnızca duyuru: 'silKimlik' verilirse o oto dosyasının gönderdiği eski duyuru silinir, sonra yenisi + herkese bildirim
+        $r = ['id' => null, 'kisi' => null, 'duyuruId' => null];
+        if (!empty($j['silKimlik'])) {
+          $eski = json_decode((string)(meta_get('oto_liste:' . substr(preg_replace('/[^a-z0-9-]/', '', (string)$j['silKimlik']), 0, 28)) ?? ''), true);
+          $eid = (int)($eski['duyuru'] ?? 0);
+          if ($eid) { db()->prepare('DELETE FROM announcements WHERE id = ?')->execute([$eid]); db()->prepare('DELETE FROM duyuru_ek WHERE duyuru_id = ?')->execute([$eid]); db()->prepare('DELETE FROM duyuru_okundu WHERE duyuru_id = ?')->execute([$eid]); }
+        }
+        $dy = $j['duyuru'] ?? null;
+        if (is_array($dy) && trim((string)($dy['baslik'] ?? '')) !== '' && trim((string)($dy['metin'] ?? '')) !== '') {
+          $t = mb_substr(trim((string)$dy['baslik']), 0, 160); $m = mb_substr(trim((string)$dy['metin']), 0, 5000);
+          db()->prepare('INSERT INTO announcements (title, body, pinned, hedef, created_by, created_name, created_at) VALUES (?,?,?,?,?,?,?)')->execute([$t, $m, 0, '', $dev['id'], shown_name($dev), now()]);
+          $r['duyuruId'] = (int)db()->lastInsertId();
+          try { notify(null, ['baslik' => 'Duyuru: ' . $t, 'metin' => mb_substr($m, 0, 180), 'url' => './#duyuru', 'etiket' => "duyuru-{$r['duyuruId']}", 'rozet' => 1], 'duyuru', $dev['id']); } catch (Throwable $e) { error_log('ccn push: ' . $e->getMessage()); }
+          audit($dev, 'duyuru', $t . ' (otomatik)');
+        }
+      } elseif (($j['mod'] ?? '') === 'ekle') {
         // ekleme: yayındaki liste olduğu gibi kalır; gelen kişiler eklenir, zaten varsa verilen günleri (ve ekibi) güncellenir; 'duyuru' verilirse duyuru gider
         $last = db()->query('SELECT data FROM rosters ORDER BY id DESC LIMIT 1')->fetchColumn();
         $old = $last ? (json_decode((string)$last, true) ?: []) : [];
