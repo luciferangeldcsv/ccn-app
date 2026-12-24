@@ -388,7 +388,7 @@ switch ($r) {
       $out[] = ['id' => (int)$p['id'], 'ad' => $p['name'], 'telefon' => $p['phone_last4'] !== '' ? '•••••• ' . $p['phone_last4'] : '',
         'rol' => $mask ? 'staff' : (level_of($p['title']) >= 3 ? 'admin' : 'staff'), 'unvan' => $mask ? 'personel' : $p['title'], 'sifreVar' => (bool)$p['has_pin'], 'kilitli' => $p['locked_until'] && $p['locked_until'] > now(),
         'sonGiris' => $p['last_login'] ? utc($p['last_login']) : null, 'ben' => (int)$p['id'] === $u['id'], 'askida' => (bool)$p['banned'],
-        'duzenle' => $touch && $me >= 3, 'sil' => $touch, 'sifirla' => $touch, 'sistem' => $touch && $sys];
+        'duzenle' => ($touch && $me >= 3) || can_retitle($u, $p), 'sadeceUnvan' => !($touch && $me >= 3), 'sil' => $touch, 'sifirla' => $touch, 'sistem' => $touch && $sys];
     }
     ok(['personel' => $out, 'hesapliIsimler' => array_values(array_unique($keys))]);
   }
@@ -1645,14 +1645,24 @@ function save_person(array $in, array $u, bool $bulk = false): array {
     $nk = name_key($name);
     foreach (db()->query('SELECT id, name FROM personnel')->fetchAll() as $r) if (name_key((string)$r['name']) === $nk) { $id = (int)$r['id']; break; }
   }
+  $adla = false;
+  if (!$id && !$bulk && $name !== '') {
+    // tek ekleme: aynı ad zaten kayıtlıysa yeni hesap açılmaz; o kişinin unvanı değiştirilir (ör. şef bir personeli şef yapar)
+    $nk = name_key($name);
+    foreach (db()->query('SELECT id, name FROM personnel')->fetchAll() as $r) if (name_key((string)$r['name']) === $nk) { $id = (int)$r['id']; $adla = true; break; }
+  }
   if ($id) {
     $st = db()->prepare('SELECT * FROM personnel WHERE id = ?'); $st->execute([$id]); $old = $st->fetch();
     if (!$old) $err('Kişi bulunamadı.');
     if ($old['title'] === 'dev' && $me < 5) $err('Bu kişinin bilgileri değiştirilemez.');
     if ((int)$old['id'] === $u['id']) $err('Kendi hesabınızın unvanını ya da bilgilerini buradan değiştiremezsiniz.');
-    if (!can_touch($u, $old)) $err("{$old['name']}: yalnızca sizden alt unvandaki kişileri düzenleyebilirsiniz.");
-    if ($bulk) return ['id' => $id, 'yeni' => false]; // toplu: aynı ad zaten kayıtlı, dokunulmaz
-    if ($me < 3) $err("{$old['name']} zaten kayıtlı. Şefler yalnızca yeni kişi ekleyip çıkarabilir.");
+    if ($bulk) { if (!can_touch($u, $old)) $err("{$old['name']}: yalnızca sizden alt unvandaki kişileri düzenleyebilirsiniz."); return ['id' => $id, 'yeni' => false]; } // toplu: aynı ad zaten kayıtlı, dokunulmaz
+    $tam = can_touch($u, $old) && $me >= 3; // tam düzenleme (ad/telefon); değilse yalnızca unvan
+    if (!$tam) {
+      if (!can_retitle($u, $old)) $err("{$old['name']}: yalnızca kendi unvanınızda ya da altındaki kişilerin unvanını değiştirebilirsiniz.");
+      if ($title === $old['title']) $err("{$old['name']} zaten kayıtlı" . ($adla ? ' (' . TITLES[$old['title']] . ').' : '.'));
+      $name = ''; $tel = ''; // ad ve telefon değişmez
+    } elseif ($adla && $title === $old['title']) $err("{$old['name']} zaten kayıtlı (" . TITLES[$old['title']] . ').');
     // telefon değişikliği sistemsel: yalnızca yönetici (ve DEV)
     $sysChange = ($tel !== '' && !hash_equals($old['phone_hash'], hmac('tel:' . $tel)));
     if ($sysChange && $me < 4) $err('Telefon değişikliğini yalnızca yöneticiler yapabilir.');
@@ -1665,6 +1675,7 @@ function save_person(array $in, array $u, bool $bulk = false): array {
     return ['id' => $id, 'yeni' => false];
   }
   if ($name === '') $err('Ad soyad gerekli.');
+  if (!$bulk && !in_array($title, $grant, true)) $err('Bu unvanı verme yetkiniz yok.');
   if ($bulk || !in_array($title, $grant, true)) $title = 'personel'; // yeni eklenen herkes Personel; üst unvanı yalnızca yetkili verir
   db()->prepare('INSERT INTO personnel (name, tc_hash, tc_last2, phone_hash, phone_last4, role, title, created_at) VALUES (?,?,?,?,?,?,?,?)')
     ->execute([$name, null, null, $tel !== '' ? hmac('tel:' . $tel) : '', $tel !== '' ? substr($tel, -4) : '', role_of($title), $title, now()]);

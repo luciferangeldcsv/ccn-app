@@ -507,7 +507,7 @@ function saveAuth() {
 }
 const isAdmin = () => !SERVER || !!(auth && auth.ben && auth.ben.rol === 'admin');
 // unvanlar: yönetici ve müdür yönetim paneline girer (sol menü); şef ve personel yalnızca görür
-const TITLES = [['dev', 'Personel', 'listeleri görür'], ['yonetici', 'Yönetici', 'her şeye yetkili: liste, personel, şifre/telefon/ID değişikliği'], ['mudur', 'Müdür', 'liste hazırlar ve yayınlar, şef ve personel verir'], ['sef', 'Şef', 'kişi ekler/çıkarır, taslağı önceden görür'], ['personel', 'Personel', 'listeleri görür']];
+const TITLES = [['dev', 'Personel', 'listeleri görür'], ['yonetici', 'Yönetici', 'her şeye yetkili: liste, personel, şifre/telefon/ID değişikliği'], ['mudur', 'Müdür', 'liste hazırlar ve yayınlar, müdür/şef/personel verir'], ['sef', 'Şef', 'kişi ekler/çıkarır, şeflik verir, taslağı önceden görür'], ['personel', 'Personel', 'listeleri görür']];
 const titleOf = (u) => (TITLES.find(([k]) => k === (u.unvan || (u.rol === 'admin' ? 'yonetici' : 'personel'))) || TITLES[4])[1];
 const myLevel = () => (!SERVER ? 5 : (auth && auth.ben && auth.ben.seviye) || (isAdmin() ? 4 : 1));
 const canPeople = () => SERVER && myLevel() >= 2;
@@ -2856,7 +2856,7 @@ function viewPersonnel() {
     <div class="row"><div style="flex:1;min-width:0"><div class="eyebrow">Yönetim</div><h2 style="font-size:24px">Personel · ${srv.personel.length} kişi</h2></div>
       <button class="btn primary" data-act="per-add">${ICON_PLUS}Kişi ekle</button><button class="btn" data-act="per-bulk">Toplu ekle</button></div>
     <div class="chips">${roleChips}</div>
-    <p class="small muted" style="margin:0">${lv >= 4 ? 'Yönetici olarak herkesi yönetebilir; <b>Yönetici dahil</b> tüm unvanları (Yönetici, Müdür, Şef, Personel) verebilirsiniz. Yöneticiler birbirine Yönetici verebilir.' : lv === 3 ? 'Müdür olarak yalnızca <b>Şef ve Personel</b> unvanı verebilirsiniz (müdür müdür veremez); sizden alt unvandakileri ekleyip çıkarabilirsiniz.' : 'Şef olarak yeni kişi ekleyip çıkarabilirsiniz; eklenen herkes Personel olur (şef şef veremez).'} Kişiler ad soyadlarıyla girer; ilk girişte kendi şifresini belirler. Sildiğiniz kişi uygulamadan hemen çıkarılır.</p>
+    <p class="small muted" style="margin:0">${lv >= 4 ? 'Yönetici olarak herkesi yönetebilir; <b>Yönetici dahil</b> tüm unvanları (Yönetici, Müdür, Şef, Personel) verebilirsiniz. Yöneticiler birbirine Yönetici verebilir.' : lv === 3 ? 'Müdür olarak <b>Müdür, Şef ve Personel</b> unvanı verebilirsiniz; müdürler birbirine müdürlük verip alabilir (yönetici veremezsiniz). Sizden alt unvandakileri ekleyip çıkarabilirsiniz.' : 'Şef olarak yeni kişi ekleyip çıkarabilir, <b>şeflik verebilirsiniz</b>; şefler birbirine şeflik verip alabilir (müdür/yönetici veremezsiniz).'} Kişiler ad soyadlarıyla girer; ilk girişte kendi şifresini belirler. Sildiğiniz kişi uygulamadan hemen çıkarılır.</p>
     <input type="search" id="pq" placeholder="İsim ara" value="${esc(ui.pq || '')}" aria-label="Personel ara">
   </div>
   <div class="tablewrap"><table class="grid plist"><thead><tr><th class="name">Ad soyad</th><th>Listede</th><th>Unvan</th><th>Durum</th><th></th></tr></thead><tbody>
@@ -2865,7 +2865,7 @@ function viewPersonnel() {
       <td class="small">${p.kilitli ? '<span class="pill bad">Kilitli</span>' : p.sifreVar ? (p.sonGiris ? 'Son giriş ' + fmtWhen(p.sonGiris) : 'Şifre var') : '<span class="muted">Henüz girmedi</span>'}</td>
       <td class="nowrap">${p.ben ? '<span class="small muted">siz</span>' : p.duzenle ? `<button class="btn small" data-act="per-edit" data-id="${p.id}">Düzenle</button>` : p.sil ? `${p.sifirla ? `<button class="btn small" data-act="per-pin" data-id="${p.id}">Şifre sıfırla</button> ` : ''}<button class="btn small danger" data-act="per-del" data-id="${p.id}">Çıkar</button>` : ''}</td></tr>`; }).join('') || '<tr><td class="name" colspan="8">Kimse yok</td></tr>'}
   </tbody></table></div>`;
-  return `<div class="pgrid"><div class="pmain stack">${left}<p class="small muted">Yönetici: her şey. Müdür: listeyi çizelgeden hazırlar ve yayınlar (görsel yüklemez), şef/personel verir. Şef: liste görsellerini yükleyerek listeyi hazırlar ve onaya gönderir, kişi ekler/çıkarır, duyuru yayınlar. Personel: listeleri görür. Etkinliklerde herkes kendisinin ve alt unvandakilerin işlemlerini görür.</p></div>
+  return `<div class="pgrid"><div class="pmain stack">${left}<p class="small muted">Yönetici: her şey. Müdür: listeyi çizelgeden hazırlar ve yayınlar (görsel yüklemez), müdür/şef/personel verir. Şef: liste görsellerini yükleyerek listeyi hazırlar ve onaya gönderir, kişi ekler/çıkarır, şeflik verir, duyuru yayınlar. Personel: listeleri görür. Etkinliklerde herkes kendisinin ve alt unvandakilerin işlemlerini görür.</p></div>
     <aside class="pside" id="pside">${personSide()}</aside></div>`;
 }
 const LOG_NAMES = { 'hesap-askiya': 'hesabı askıya alındı', 'hesap-acildi': 'hesabı açıldı', 'giris-askida': 'askıdaki hesapla giriş denedi', cikis: 'çıkış yaptı', 'taslak-onaya': 'listeyi onaya gönderdi', 'taslak-silindi': 'taslağı sildi', ayar: 'ayarları değiştirdi', 'yonetici-cli': 'sunucudan hesap işlemi', giris: 'giriş yaptı', 'giris-hatali': 'hatalı giriş', 'sifre-olusturuldu': 'şifresini belirledi', 'liste-yayinlandi': 'liste yayınladı', 'personel-eklendi': 'personel ekledi', 'personel-guncellendi': 'personel güncelledi', 'personel-silindi': 'personel sildi', 'personel-toplu': 'toplu personel ekledi', 'sifre-sifirlandi': 'şifre sıfırladı', duyuru: 'duyuru yayınladı', 'duyuru-silindi': 'duyuru sildi', 'gorev-eklendi': 'görev ekledi', 'egitim-eklendi': 'eğitim/not ekledi', 'egitim-guncellendi': 'eğitim/not güncelledi', 'egitim-silindi': 'eğitim/not sildi', 'sikayet-acildi': 'şikayet bildirdi', 'sikayet-cozuldu': 'şikayeti çözdü', 'dosya-silindi': 'dosya sildi', 'dosya-uygunsuz': 'uygunsuz dosya sildi', 'gorev-guncellendi': 'görev güncelledi', 'gorev-silindi': 'görev sildi', kurulum: 'kurulum' };
@@ -2918,9 +2918,9 @@ function personnelSheet(id) {
   const cur = p.unvan || 'personel';
   const opts = TITLES.filter(([k]) => give.includes(k) || k === cur);
   sheet(`<h3>${id ? 'Kişiyi düzenle' : 'Kişi ekle'}</h3>
-    <label class="field">Ad soyad<input id="pe-ad" value="${esc(p.ad)}" maxlength="120" list="pe-names" autocomplete="off"></label>
+    <label class="field">Ad soyad<input id="pe-ad" value="${esc(p.ad)}" maxlength="120" list="pe-names" autocomplete="off"${id && p.sadeceUnvan ? ' readonly' : ''}></label>
     <datalist id="pe-names">${allPeople().sort(cmpName).map((x) => `<option value="${esc(x.name)}">`).join('')}</datalist>
-    <p class="small muted" style="margin:0">Kişi bu ad soyadla giriş yapar; ilk girişte kendi şifresini belirler.</p>
+    <p class="small muted" style="margin:0">${id && p.sadeceUnvan ? 'Bu kişinin yalnızca unvanını değiştirebilirsiniz.' : `Kişi bu ad soyadla giriş yapar; ilk girişte kendi şifresini belirler.${!id && give.length > 1 ? ' Zaten kayıtlı birinin adını yazarsanız yeni hesap açılmaz, unvanı değişir.' : ''}`}</p>
     ${opts.length > 1 ? `<label class="field">Unvan / yetki<select id="pe-unvan">${opts.map(([k, l, d]) => `<option value="${k}" ${cur === k ? 'selected' : ''}>${l} (${d})</option>`).join('')}</select></label>` : `<p class="small muted" style="margin:0">Unvan: <b>${esc(titleOf({ unvan: cur }))}</b>${!id ? ' (yeni eklenen herkes Personel olur)' : ''}</p>`}
     <div class="row"><button class="btn primary" id="pe-save">Kaydet</button><button class="btn" data-x="1">Vazgeç</button></div>
     ${id ? `<div class="row" style="border-top:1px solid var(--line);padding-top:12px">${p.sifirla ? '<button class="btn" id="pe-reset">Şifreyi sıfırla</button>' : ''}<span style="flex:1"></span>${p.sil ? '<button class="btn danger" id="pe-del">Sistemden çıkar</button>' : ''}</div>

@@ -34,16 +34,23 @@ function level_of(?string $t): int { return LEVELS[$t ?? ''] ?? 1; }
 function role_of(string $t): string { return level_of($t) >= 3 ? 'admin' : 'staff'; }
 // kim hangi unvanı verebilir:
 //  - Yönetici (ve DEV): Yönetici dahil tüm alt unvanları verebilir (yöneticiler birbirine yönetici verebilir)
-//  - Müdür: yalnızca Şef ve Personel (müdür müdür veremez)
-//  - Şef: yalnızca Personel (şef şef veremez)
+//  - Müdür: Müdür, Şef ve Personel (müdürler birbirine müdürlük verip alabilir; yönetici veremez)
+//  - Şef: Şef ve Personel (şefler birbirine şeflik verip alabilir; müdür/yönetici veremez)
 //  - Personel: hiçbir yetki yok
 function grantable(string $t): array {
-  return ['dev' => ['yonetici', 'mudur', 'sef', 'personel'], 'yonetici' => ['yonetici', 'mudur', 'sef', 'personel'], 'mudur' => ['sef', 'personel'], 'sef' => ['personel']][$t] ?? [];
+  return ['dev' => ['yonetici', 'mudur', 'sef', 'personel'], 'yonetici' => ['yonetici', 'mudur', 'sef', 'personel'], 'mudur' => ['mudur', 'sef', 'personel'], 'sef' => ['sef', 'personel']][$t] ?? [];
 }
 // kişiye dokunabilir mi (düzenle / sil): yalnızca kendinden alt seviyedekiler; DEV'e kimse dokunamaz
 function can_touch(array $u, array $target): bool {
   if (($target['title'] ?? '') === 'dev') return false;
   return level_of($u['title'] ?? '') === 5 || level_of($u['title'] ?? '') > level_of($target['title'] ?? 'personel');
+}
+// unvanını değiştirebilir mi: şef/müdür kendi seviyesindekilere de (eşit) dokunabilir, üstündekilere hayır; kendine hiç
+function can_retitle(array $u, array $target): bool {
+  if (($target['title'] ?? '') === 'dev' || (int)($target['id'] ?? 0) === (int)$u['id']) return false;
+  $me = level_of($u['title'] ?? '');
+  if ($me >= 4) return can_touch($u, $target);
+  return $me >= 2 && level_of($target['title'] ?? 'personel') <= $me;
 }
 function require_level(int $n, string $msg = 'Bu işlem için yetkiniz yok.'): array {
   $u = current_user();
