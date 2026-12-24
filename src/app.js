@@ -1250,6 +1250,14 @@ document.addEventListener('keydown', (e) => { if (e.key === 'Escape' && luci.ope
 // böylece dönem sonundaki OFF bir sonraki dönemin vardiyasıyla karışmaz.
 const DONEM_BASI = '2026-11-28';
 function donemOf(date) { const n = Math.round((parseIso(date) - parseIso(DONEM_BASI)) / 864e5); return Math.floor(n / 14); }
+// O tarihin dönemindeki ekip: kişinin o 14 günlük dönemde en çok çalıştığı vardiya (yoksa kayıtlı ekip).
+// Ekip alanı en son listeye göre güncellendiği için eski dönemlerde yeni ekip kullanılmasın.
+function groupOn(p, date) {
+  const dn = donemOf(date); const cnt = {};
+  for (const [d, c] of Object.entries(p.days || {})) if ((c === '1' || c === '2' || c === '3') && donemOf(d) === dn) cnt[c] = (cnt[c] || 0) + 1;
+  const best = Object.keys(cnt).sort((a, b) => cnt[b] - cnt[a])[0];
+  return best || p.group || '';
+}
 function absenceShift(p, date) {
   const isShift = (c) => c === '1' || c === '2' || c === '3';
   const dn = donemOf(date);
@@ -1262,12 +1270,12 @@ function dayLists(date) {
   const people = allPeople(viewPeople());
   const out = {};
   const team = store.settings.offRule === 'team';
-  const absShift = {}; for (const p of people) if (p.days[date] && !['1', '2', '3'].includes(p.days[date])) absShift[p.key] = team && p.group ? p.group : absenceShift(p, date);
+  const absShift = {}; for (const p of people) if (p.days[date] && !['1', '2', '3'].includes(p.days[date])) absShift[p.key] = team ? (groupOn(p, date) || absenceShift(p, date)) : absenceShift(p, date);
   for (const g of ['1', '2', '3']) {
     const working = people.filter((p) => p.days[date] === g).sort(cmpName);
     const absent = {};
     for (const a of ABSENT) absent[a.code] = people.filter((p) => p.days[date] === a.code && absShift[p.key] === g).sort(cmpName);
-    const unknown = people.filter((p) => p.group === g && !p.days[date]).sort(cmpName);
+    const unknown = people.filter((p) => groupOn(p, date) === g && !p.days[date]).sort(cmpName);
     out[g] = { working, absent, unknown };
   }
   return out;
@@ -1648,7 +1656,9 @@ function gridDays() {
 const gridRO = () => SERVER && canEdit() && (ui.gridMode || (store.yeni ? 'hazir' : 'yayin')) === 'yayin';
 function gridSource() { return gridRO() ? ((store.pubData && store.pubData.people) || store.people) : store.people; }
 function gridPeople() {
-  let people = Object.entries(gridSource()).map(([key, p]) => ({ key, ...p })).sort((a, b) => (a.group || '9').localeCompare(b.group || '9') || cmpName(a, b));
+  // ekip, ekrandaki ilk günün dönemine göre (eski dönemde kişi eski ekibinde görünür)
+  const d0 = ui.gridStart || iso(new Date());
+  let people = Object.entries(gridSource()).map(([key, p]) => ({ key, ...p, group: groupOn(p, d0) })).sort((a, b) => (a.group || '9').localeCompare(b.group || '9') || cmpName(a, b));
   if (ui.gridGroup !== 'all') people = people.filter((p) => p.group === ui.gridGroup);
   return people;
 }
@@ -3063,7 +3073,7 @@ function areaData() {
   const ABS = [['OFF', 'OFF'], ['R', 'Raporlu'], ['YI', 'Yıllık izin'], ['UI', 'Ücretsiz izin'], ['MI', 'İzinli']];
   // OFF / rapor / izin: kişi yalnızca kendi vardiyasının kartında görünür (Günlük ekranla aynı kural: dayLists)
   const team = store.settings.offRule === 'team';
-  const absOf = (p) => (team && p.group ? p.group : absenceShift(p, d));
+  const absOf = (p) => (team ? (groupOn(p, d) || absenceShift(p, d)) : absenceShift(p, d));
   const absent = (gelmedi.length ? [{ c: 'YOK', l: 'Gelmedi (yoklama)', kisiler: gelmedi }] : []).concat(ABS.map(([c, l]) => ({ c, l, kisiler: mine.filter((p) => p.days[d] === c && absOf(p) === g) })).filter((x) => x.kisiler.length));
   const diger = mine.filter((p) => (['1', '2', '3'].includes(p.days[d]) && p.days[d] !== g) || (p.days[d] && !['1', '2', '3'].includes(p.days[d]) && absOf(p) !== g)).length;
   const kayitsiz = mine.filter((p) => !p.days[d]).length;
