@@ -1,0 +1,142 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<title>Bilkent Şehir Hastanesi Simülatörü</title>
+<meta name="claude:search" content="Ankara Bilkent Şehir Hastanesi'nden esinlenen, resmî olmayan 3D Türkçe hastane oyunu. Birinci ya da üçüncü şahıs kamerayla altı kuleyi gez, taşıma personeli, hemşire, doktor, temizlik, güvenlik, danışma veya idari personel ol. Sedye sür, ambulans ve helikopter karşıla, ilaç ve numune taşı, arkadaşlarınla aynı hastanede oyna. Hospital simulator, stretcher porter, multiplayer FPS.">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1">
+<style>
+:root{--pet:#0f4548;--pet2:#1b6265;--krem:#f6f1e3;--ink:#12292b;--kir:#d0342c;--sari:#eeb21c;--sol:#dfe8df}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%}
+body{margin:0;color-scheme:light;background:var(--pet);color:var(--ink);font:600 16px/1.35 "Barlow Semi Condensed","Arial Narrow",Arial,sans-serif;overflow:hidden;-webkit-user-select:none;user-select:none;-webkit-tap-highlight-color:transparent;-webkit-touch-callout:none}
+button,input,select{font:inherit;color:inherit}
+button{border:0;cursor:pointer;min-height:44px;border-radius:10px;padding:8px 14px;background:var(--sol);touch-action:manipulation}
+button:focus-visible,input:focus-visible,select:focus-visible{outline:3px solid var(--sari);outline-offset:2px}
+input,select{background:#fff;border:2px solid #c5cfc4;border-radius:10px;padding:9px 12px;width:100%;min-height:46px;-webkit-user-select:text;user-select:text}
+.ana{background:var(--kir);color:#fff;font-weight:700;font-size:18px;width:100%;min-height:52px}
+.ana:disabled{background:#8fa19d;color:#22383a}
+h1,h2,p{margin:0}[hidden]{display:none!important}
+.bar{height:6px;border-radius:3px;background:#c3cbbf;overflow:hidden;margin-top:6px}.bar i{display:block;height:100%;background:var(--pet2)}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<style>
+#kapak{position:fixed;inset:0;z-index:30;background:var(--pet);color:var(--krem);overflow-y:auto}
+#kapak svg{display:block;width:100%;height:36vh;min-height:190px}
+#kapak .ic{width:100%;max-width:680px;margin:0 auto;padding:16px 16px 30px;display:grid;gap:14px}
+#kapak h1{font-size:clamp(34px,9.5vw,54px);line-height:1;font-weight:800}
+#kapak p{font-weight:500;max-width:62ch}
+.sira{display:grid;gap:8px;grid-template-columns:repeat(3,minmax(0,1fr))}
+.sira button{background:var(--pet2);color:#fff;text-align:left;padding:10px 12px;align-content:start;display:grid}
+.sira small{display:block;font-weight:500;font-size:14px;line-height:1.25;opacity:.92}
+#kapak button.on{background:var(--sari);color:var(--ink)}
+#mes{display:flex;flex-wrap:wrap;gap:8px}
+#mes button{background:var(--pet2);color:#fff;display:flex;align-items:center;gap:8px;padding:8px 12px}
+#mes i{width:14px;height:22px;border-radius:4px;box-shadow:0 0 0 1px #0004}
+#pers{display:grid;gap:12px}
+#ad{color:var(--ink)}
+#ust0{display:flex;gap:10px;align-items:center;justify-content:space-between;flex-wrap:wrap;--claude-color:#fff;--claude-background:#1b6265}
+details{font-weight:500}summary{min-height:44px;display:flex;align-items:center;cursor:pointer;font-weight:700}
+details li{margin:0 0 8px}details ul{padding-left:18px;margin:0}
+</style>
+<div id="kapak">
+<svg viewBox="0 0 800 330" preserveAspectRatio="xMidYMax slice" role="img" aria-label="Kuleli şehir hastanesi, iniş yapan hava ambulansı ve ambulans">
+<defs><linearGradient id="g1" x2="0" y2="1"><stop stop-color="#2f6f86"/><stop offset=".6" stop-color="#e9a878"/><stop offset="1" stop-color="#f7ddb0"/></linearGradient><pattern id="p1" width="14" height="16" patternUnits="userSpaceOnUse"><path fill="#f3ead6" d="M0 0h14v16H0z"/><path fill="#4d7f88" d="M2 3h10v8H2z"/></pattern><pattern id="p2" width="14" height="16" patternUnits="userSpaceOnUse"><path fill="#d8cdb8" d="M0 0h14v16H0z"/><path fill="#3a666e" d="M2 3h10v8H2z"/></pattern></defs>
+<path fill="url(#g1)" d="M0 0h800v330H0z"/><path fill="#b9826a" opacity=".55" d="M0 210q90-60 190-30t180-25 200 20 230-20v130H0z"/><circle cx="640" cy="92" r="30" fill="#ffeec2"/>
+<g><path fill="url(#p2)" d="M70 92h66v160H70zM212 62h66v190h-66zM356 84h66v168h-66zM498 58h66v194h-66zM636 96h66v156h-66z"/><path fill="url(#p1)" d="M30 106h56v146H30zM170 78h56v174h-56zM314 98h56v154h-56zM456 74h56v178h-56zM596 110h56v142h-56z"/><path fill="#0f4548" d="M28 100h60v8H28zM168 72h60v8h-60zM312 92h60v8h-60zM454 68h60v8h-60zM594 104h60v8h-60z"/></g>
+<path fill="#f6f1e3" d="M0 236h800v50H0z"/><path fill="#1b6265" d="M0 232h800v8H0z"/><path fill="#8fc0c4" d="M14 248h250v24H14zM470 248h316v24H470z"/><path fill="#d0342c" d="M284 242h166v26H284z"/><text x="367" y="262" text-anchor="middle" font-family="Barlow Semi Condensed,Arial" font-weight="800" font-size="20" fill="#fff">ACİL SERVİS</text><path fill="#0f4548" d="M322 268h90v18h-90z"/><path fill="#565c5d" d="M0 286h800v44H0z"/><path stroke="#f6f1e3" stroke-width="3" stroke-dasharray="26 18" d="M0 310h800"/>
+<g transform="translate(150 40)"><path fill="#a82720" d="M76 24l92-8 4-16h12l-2 30-104 14z"/><path fill="#d0342c" d="M0 34q6-26 48-26 46 0 50 26 0 20-46 20Q4 54 0 34z"/><path fill="#1f3038" d="M4 32q8-20 34-20v20z"/><path fill="#fff" d="M52 20h12v8h8v10h-8v8H52v-8h-8V28h8z"/><path stroke="#22383a" stroke-width="4" stroke-linecap="round" d="M-50 2h200M50 2v8M14 62h74M28 54l-4 8M70 54l6 8"/></g>
+<g transform="translate(470 262)"><ellipse cx="70" cy="48" rx="80" ry="5" fill="#0005"/><path fill="#fbfbf7" d="M0 0h104q8 0 14 12l10 16q8 2 8 10v8H0z"/><path fill="#1f3038" d="M88 6h14q6 0 10 8l7 12H88z"/><path fill="#d0342c" d="M0 28h136v6H0zM36 6h8v6h6v8h-6v6h-8v-6h-6v-8h6z"/><path fill="#3a62ff" d="M84-7h16v7H84z"/><g fill="#16191a"><circle cx="28" cy="46" r="11"/><circle cx="106" cy="46" r="11"/></g><g fill="#aebdbb"><circle cx="28" cy="46" r="5"/><circle cx="106" cy="46" r="5"/></g></g>
+</svg>
+<div class="ic">
+<h1>Bilkent Şehir Hastanesi Simülatörü</h1>
+<p>Altı kule, beş kat, yüzlerce oda. Hastane 24 saat işliyor; gez, çalış ya da izle.</p>
+<div id="ust0"><span id="kisi">Bağlantı aranıyor</span><span></span></div>
+<input id="ad" maxlength="16" placeholder="Oyuncu adın" aria-label="Oyuncu adın" autocomplete="off">
+<div class="sira"><button data-m="personel">Personel<small>Meslek seç, vardiya tut</small></button><button data-m="serbest">Serbest dolaşım<small>Görevsiz gez, konuş</small></button><button data-m="izle">Yaşayan hastane<small>İzle ve yönet</small></button></div>
+<div id="pers"><div id="mes"></div><p id="mesA"></p><div class="sira" id="vard"></div></div>
+<button class="ana" id="basla" disabled>Hastane hazırlanıyor</button>
+<p id="kariyer"></p>
+<details><summary>Nasıl oynanır</summary><ul>
+<li>Telefon: sol yarıda parmağını sürükleyip yürü, sağ yarıda sürükleyip bak. Kırmızı düğme o an yapabileceğin işi yapar.</li>
+<li>Bilgisayar: WASD yürür, fare bakar, E işlem, Shift koşar, Q sedyeyi iter ya da çeker, F yol ister, T talepler, M harita, C kamera.</li>
+<li>Hasta çekme: gösterge yeşil alandayken bas. Yanında başka oyuncu varsa yeşil alan genişler.</li>
+<li>Yerdeki oklar hedefe götürür. Sedyeyle kat değiştirmek için asansör, sedyesizken merdiven de olur.</li>
+<li>Bu uygulama tek kişiliktir. Birlikte oynamak için oyunun web sürümünü açın.</li>
+</ul></details>
+<p>Ankara Bilkent Şehir Hastanesi'nden esinlenen, resmî olmayan bir oyundur. İç planlar, kişiler ve vakalar kurgusaldır; tıbbi bilgi yerine geçmez. İnsan modelleri ve hareketleri: Microsoft Rocketbox (MIT lisansı).</p>
+</div></div>
+
+<style>
+#oyun{position:fixed;inset:0;overflow:hidden;background:#0f4548}
+#c{position:absolute;inset:0;width:100%;height:100%;touch-action:none;display:block}
+#ust{position:absolute;left:8px;right:8px;top:8px;display:flex;gap:8px;align-items:flex-start;pointer-events:none}
+#ust>*{pointer-events:auto}
+#sol{flex:1;max-width:460px;display:grid;gap:6px}
+.sat{display:flex;gap:12px;align-items:center;background:var(--pet);color:var(--krem);border-radius:10px;padding:5px 6px 5px 12px;line-height:1.1}
+.sat small{display:block;font-size:13px;font-weight:500;opacity:.9}.sat b{font-size:18px;font-variant-numeric:tabular-nums}.sat button{margin-left:auto;background:var(--pet2);color:#fff}
+#kart{background:#f6f1e3f2;text-align:left;padding:7px 12px 9px;display:block;width:100%}#kart.krt{background:#ffdcd6f5}
+#kart .b{display:flex;justify-content:space-between;gap:8px;font-weight:700;font-size:17px;line-height:1.2}#kart .s{font-weight:500;font-size:15px;line-height:1.25;margin-top:2px}
+#mini{width:104px;height:104px;border-radius:50%;border:3px solid var(--pet);background:var(--pet);margin-left:auto;flex:none}
+#hasta{background:#0b2b2de6;color:#dff5ef;border-radius:10px;padding:6px 10px;width:128px;font-size:14px;line-height:1.3;pointer-events:none}
+#hasta b{font-size:16px;color:#fff}.v{display:flex;justify-content:space-between;gap:8px;font-variant-numeric:tabular-nums}#hasta .kotu{color:#ff9d8f}
+#sag{position:absolute;right:12px;bottom:16px;display:grid;justify-items:end;gap:9px}
+#sag button{border-radius:50%;width:62px;height:62px;padding:0;font-size:15px;line-height:1.05;background:#0f4548e0;color:#fff}
+#sag button.on{background:var(--sari);color:var(--ink)}
+#sag #isl{width:auto;min-width:96px;max-width:62vw;height:60px;border-radius:30px;padding:0 20px;background:var(--kir);font-size:18px;font-weight:700}
+#enerji{position:absolute;left:12px;bottom:16px;width:112px;font-size:14px;background:#f6f1e3d9;border-radius:8px;padding:4px 9px 7px;pointer-events:none}
+#mesaj{position:absolute;left:12px;right:84px;bottom:156px;display:grid;justify-items:center;gap:6px;pointer-events:none}
+#mesaj div{background:#0b2b2deb;color:#fff;border-radius:10px;padding:8px 14px;max-width:420px;line-height:1.25;text-align:center}
+#mesaj .iyi{background:#14695f}#mesaj .kotu{background:#b32820}#mesaj .anons{background:var(--sari);color:var(--ink)}
+#joy{position:absolute;width:112px;height:112px;margin:-56px;border-radius:50%;background:#0f454840;border:3px solid #ffffff90;pointer-events:none}
+#joy i{position:absolute;left:50%;top:50%;width:46px;height:46px;margin:-23px;border-radius:50%;background:#fffc}
+#etiket{position:absolute;inset:0;pointer-events:none;overflow:hidden}
+#etiket div{position:absolute;left:0;top:0;background:#0b2b2dcc;color:#fff;border-radius:7px;padding:2px 8px;font-size:14px;white-space:nowrap}
+#etiket .soz{background:#fff;color:var(--ink);font-size:15px;padding:4px 10px;max-width:230px;white-space:normal;text-align:center}#etiket .oy{background:#c42f7a}
+#cekme,#sure{position:absolute;left:50%;bottom:110px;transform:translateX(-50%);width:min(340px,88vw);background:var(--krem);border-radius:14px;padding:12px 14px;display:grid;gap:10px;text-align:center}
+#cekme{bottom:60px;z-index:4}#cekme .yol{position:relative;height:26px;border-radius:8px;background:#e2b3a9;overflow:hidden}#bolge{position:absolute;top:0;bottom:0;background:#3a9a58}#imlec{position:absolute;top:-2px;bottom:-2px;width:6px;margin-left:-3px;background:var(--ink)}
+#asa{position:absolute;inset:0;background:#0b1f21;color:#fff;display:grid;place-content:center;justify-items:center;opacity:0;z-index:5}#asa b{font-size:96px;line-height:1;color:#ff6a55;font-weight:800}#asa span{font-size:22px}
+#izB{position:absolute;left:50%;bottom:18px;transform:translateX(-50%);display:flex;gap:8px}#izB button{background:var(--pet);color:#fff;white-space:nowrap}
+#perde{position:absolute;inset:0;background:#0b2b2db8;display:flex;align-items:flex-end;justify-content:center;z-index:10}
+#pano{background:var(--krem);width:100%;max-width:580px;max-height:88%;overflow-y:auto;border-radius:18px 18px 0 0;padding:16px 16px 22px;display:grid;gap:12px}
+@media(min-width:620px){#perde{align-items:center}#pano{border-radius:18px}}
+#pano h2{font-size:24px;line-height:1.1;font-weight:800}#pano p{font-weight:500}#pano .buyuk{font-size:19px;line-height:1.3}
+.sec{display:grid;gap:8px}.sec>button{text-align:left;background:#fff;box-shadow:inset 0 0 0 2px #c5cfc4;padding:9px 14px;display:flex;justify-content:space-between;gap:10px;align-items:center}
+.sec>button.on{background:var(--pet2);color:#fff;box-shadow:none}.sec>button.krt{box-shadow:inset 0 0 0 3px var(--kir)}.sec>button:disabled{opacity:.55}.sec small{display:block;font-weight:500;font-size:14px;line-height:1.25}.sec>button>b{flex:none}
+.istem,.talep{background:#fff;border-radius:10px;padding:10px 14px;font-weight:500}.istem b{font-size:18px}.talep.krt{box-shadow:inset 0 0 0 3px var(--kir)}
+.talep .b{display:flex;justify-content:space-between;gap:8px;font-weight:700;font-size:18px}.talep dl{display:grid;grid-template-columns:88px minmax(0,1fr);gap:1px 8px;margin:5px 0;font-size:15px}.talep dt{color:#4b6264}.talep dd{margin:0;font-weight:600}
+.iki{display:flex;gap:8px;margin-top:8px}.iki button{flex:1}.iki .ana{min-height:46px}
+.secim{display:grid;grid-template-columns:minmax(0,3fr) minmax(0,2fr);gap:8px}#hc{width:100%;display:block;border-radius:10px}
+.rap{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px 10px}.rap b{display:block;font-size:25px;line-height:1.05}.rap span{font-size:14px;font-weight:500;line-height:1.2;display:block}
+.tak{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:4px;text-align:center}.tak i{font-style:normal;font-size:14px}.tak button{padding:3px 0;background:#fff;line-height:1.1}.tak small{display:block;font-size:13px;font-weight:500}.tak .on{background:var(--sari)}.tak .bugun{box-shadow:inset 0 0 0 2px var(--kir)}
+@media(max-height:520px){#kapak svg{height:170px;min-height:0}#sol{max-width:330px}#mini{width:84px;height:84px}#sag{grid-auto-flow:dense;grid-template-columns:auto auto auto;align-items:end}#sag #isl{grid-column:1/-1;order:9}#mesaj{bottom:84px;right:220px;left:140px}#cekme{bottom:12px}#hasta{width:auto}}
+</style>
+<div id="oyun" hidden>
+<canvas id="c"></canvas><div id="etiket"></div>
+<div id="ust"><div id="sol"><div class="sat"><div><b id="saat">10:00</b><small id="gun"></small></div><div><b id="puan">0</b><small>puan</small></div><button id="bMsj">Mesaj<i id="msjN" hidden></i></button><button id="bMenu">Menü</button></div><button id="kart"></button><div id="hasta" hidden></div></div><canvas id="mini" width="208" height="208" role="button" aria-label="Haritayı aç"></canvas></div>
+<div id="enerji">Enerji<div class="bar"><i></i></div></div>
+<div id="mesaj" aria-live="polite"></div>
+<div id="joy" hidden><i></i></div>
+<div id="sag"><button id="oto">Oto yürü</button><button id="cekit" hidden>Çek</button><button id="zil">Yol verin</button><button id="kos">Koş</button><button id="isl" hidden></button></div>
+<div id="izB" hidden><button id="onc">Önceki kişi</button><button id="sonr">Sonraki kişi</button></div>
+<div id="sure" hidden><p></p><div class="bar"><i></i></div></div>
+<div id="cekme" hidden><p></p><button class="ana" id="cekB"><span id="cekYazi">Çek</span> <span id="sayac"></span></button></div>
+<div id="asa" hidden><b></b><span></span></div>
+<style>#bMsj,#bMenu{position:relative}#msjN{position:absolute;right:-5px;top:-5px;min-width:20px;height:20px;border-radius:10px;background:#d0342c;color:#fff;font-style:normal;font-size:13px;line-height:20px;text-align:center;padding:0 4px}
+#kart .d{display:flex;justify-content:space-between;gap:8px;font-size:15px;font-weight:600;border-top:1px solid #0002;margin-top:5px;padding-top:4px}#kart .alt{font-size:14px;font-weight:600;margin-top:5px;opacity:.8}
+.hizli{display:flex;flex-wrap:wrap;gap:6px}.gun{display:grid;gap:5px;max-height:44vh;overflow-y:auto}.gun div{background:#fff;color:#12292b;border-radius:8px;padding:6px 10px;font-weight:500;line-height:1.25}.gun i{font-style:normal;font-weight:700;margin-right:8px;color:#1b6265}.gun .tel{box-shadow:inset 4px 0 0 #1b6265}.gun .kotu{box-shadow:inset 4px 0 0 #d0342c}
+#cevir{display:none;position:fixed;inset:0;z-index:50;background:#0f4548f2;color:#f4efe2;place-items:center;text-align:center;padding:24px}#cevir h2{font-size:28px}#cevir>div{display:grid;gap:12px;max-width:300px}@media (orientation:portrait) and (pointer:coarse){#cevir:not(.gec){display:grid}}#oto{font-size:14px}
+@media (orientation:landscape) and (max-height:520px){#kart{max-width:44vw}#mesaj{top:8px;bottom:auto;left:46vw;right:108px}#mesaj div{font-size:14px;padding:5px 10px}#pano{max-height:92vh;overflow-y:auto}}
+</style><div id="cevir"><div><h2>Telefonu yan çevir</h2><p>Oyun yatay ekranda oynanır.</p><button class="ana" id="cevirB">Dikey devam et</button></div></div>
+<div id="perde" hidden><div id="pano" role="dialog" aria-modal="true"></div></div>
+</div>
+<script>addEventListener('error',e=>{const b=document.getElementById('basla');if(b&&b.disabled)b.textContent='Oyun yüklenemedi, sayfayı yenile'})</script>
+<script src="three.min.js"></script>
+<script src="veri.js"></script>
+<script src="insan.js"></script>
+<script src="sahne.js"></script>
+<script src="oyun.js"></script>
+</body>
+</html>
