@@ -65,7 +65,9 @@ function odaBul(f,x,z){if(f===1){if(x<15)return AMB;if(x>=DX1+1)return ANA}const
 const LP=(o,x,z)=>[o.cx+x*o.ca+z*o.sa,o.zd-x*o.sa+z*o.ca];
 const KZ={A:18.5,B:31},BAG=BX.flatMap(b=>[b+2.5,b+25,b+46.5]);
 const nokta=o=>o.px!==undefined?[o.px,o.pz]:o.bant==='Y'?[o.cx,18.5]:LP(o,0,o.tip==='asa'?1.6:2);
-function yolBul(f,x,z,o,hat){const p=[[x,z]],son=nokta(o),r=o.px===undefined||Math.hypot(x-o.px,z-o.pz)>6?odaBul(f,x,z):o;let k,cx=x;
+/* koridorda duvar dibinden değil ortadan git: kenardaki eşyaya takılma */
+function yolBul(f,x,z,o,hat){const p=yolBul_(f,x,z,o,hat);if(f<4&&p.length>1&&Math.abs(p[1][0]-x)>5&&!odaBul(f,x,z))for(const k of[KZ.A,KZ.B])if(Math.abs(z-k)>.9&&Math.abs(z-k)<2.7)p.splice(1,0,[x+Math.sign(p[1][0]-x)*.8,k]);return p}
+function yolBul_(f,x,z,o,hat){const p=[[x,z]],son=nokta(o),r=o.px===undefined||Math.hypot(x-o.px,z-o.pz)>6?odaBul(f,x,z):o;let k,cx=x;
  if(r===o)return[...p,son];
  if(r&&r.bant!=='Y'){const d=LP(r,0,.3);if((x-r.cx)*r.sa+(z-r.zd)*r.ca>.6)p.push(d);k=r.kor;cx=d[0]}else if(r){k='A';cx=r.kx;if(r===ANA?x>cx:x<cx)p.push([cx,18.5]);else cx=x}else k=z<=21.1?'A':z>=28.9?'B':null;
  const tx=o.px!==undefined?o.px:o.bant==='Y'?o.kx:o.cx,tk=o.px!==undefined?(o.pz<25?'A':'B'):o.kor,or=!r&&!!k;if(!r&&!or)k=tk;
@@ -83,8 +85,8 @@ const SOY='Yılmaz,Kaya,Demir,Çelik,Şahin,Yıldız,Aydın,Arslan,Doğan,Kılı
 /* hasta: [ad, yaş, protokol, kadın, saç] */
 const hastaYap=(s=Math.random())=>{const r=i=>ozet(s+'/'+i),k=r(1)<.5?1:0,y=Math.round(19+r(2)*68);return[(k?KAD:ERK)[r(3)*18|0]+' '+SOY[r(4)*20|0],y,String(200000+Math.round(r(5)*789999)),k,y>57?3:r(6)*3|0]};
 const MESLEK=[
- {ad:'Taşıma personeli',k:'#1f8a86',alt:'#123a3d',is:'Sedyeyle hasta ve ilaç taşırsın. Oksijenli hastaya tüpünü getirip takarsın.'},
- {ad:'Hemşire',k:'#4b78c2',alt:'#2a477a',is:'Vital ölçer, ilaç uygular, numune götürür, hasta çağrılarına koşarsın.'},
+ {ad:'Taşıma personeli',k:'#1f8a86',alt:'#123a3d',is:'Sedyeyle hasta, elde ilaç, üç tekerlekli bisikletle kan ve numune taşırsın.'},
+ {ad:'Hemşire',k:'#4b78c2',alt:'#2a477a',is:'Vital ölçer, ilaç uygular, hasta çağrılarına koşarsın.'},
  {ad:'Doktor',k:'#f4f5f2',alt:'#39464f',is:'Muayene eder, tetkik ister, yatış ve taburcu kararı verirsin.'},
  {ad:'Temizlik personeli',k:'#8c5aa0',alt:'#3e2c49',is:'Koridor ve odaları temizler, malzeme ikmali yaparsın.'},
  {ad:'Güvenlik personeli',k:'#26303b',alt:'#1a2027',is:'Devriye gezer, olaylara sakin biçimde müdahale edersin.'},
@@ -102,7 +104,7 @@ const NUM=['Hemogram ve biyokimya tüpleri','Kan gazı örneği','Kan kültürü
 // kaynak, hedef, araç, açıklama, ekler (o oksijen, s serum, m maske, d gidiş dönüş), öncelik
 const NAKIL=[[['goz'],'ybu','sedye','Solunum sıkıntısı arttı, yoğun bakım yatağı hazır','os',1],[['kir'],'ybu','sedye','Acilden yoğun bakıma devir','os',1],[['goz','kir'],'tom','sedye','Kontrastlı tomografi','sd',1],[['goz','servis'],'ron','sandalye','Akciğer grafisi, damlacık izolasyonu','md',2],[['goz','servis'],'mr','sedye','Beyin MR','d',2],[['kir','goz'],'anj','sedye','Kalp krizi şüphesi, anjiyo ekibi bekliyor','os',1],[['kir','goz'],'amel','sedye','İç kanama, acil ameliyat','os',1],[['ybu'],'tom','sedye','Yoğun bakım hastası kontrol tomografisi','osd',1],[['servis'],'amel','sedye','Planlı ameliyat, aç ve hazır','s',2],[['uya'],'servis','sedye','Uyandı, servis yatağına dönüyor','os',2],[['goz'],'servis','sedye','Yatış kararı verildi','s',3],[['ybu'],'servis','sedye','Yoğun bakımdan servise çıkıyor','o',3],[['servis'],'diy','sandalye','Haftalık diyaliz seansı','',3],[['servis'],'fiz','sandalye','Fizik tedavi programı','',3],[['servis','goz'],'kayit','sandalye','Taburcu, yakınları bekliyor','',3],[['kir','ybu'],'morg','sedye','Ex. Üzeri örtülü, morga nakil','',3]];
 const ONC=['','Acil','Öncelikli','Rutin'];
-const ADIM={dosyaAl:'İstem dosyasını hemşireden al',ilacAl:'Dosyayı eczacıya ver, ilacı teslim al',ilacVer:'İlacı ve dosyayı hemşireye ver',numAl:'Numuneyi taşıma çantasına koy',numVer:'Numuneyi laborantla birlikte kaydet',ambAl:'Hastayı ambulanstan sedyene çek',helAl:'Hastayı helikopterden sedyene çek',hastaAl:'Hastayı al',cekim:'Hastayı çekime al',yatir:'Hastayı yatağa çek',ugurla:'Hastayı yakınlarına teslim et',gorVer:'Hastayı teknikere teslim et',gorAl:'Çekimi biten hastayı al',exAl:'Ex hastayı teslim al',morg:'Morga teslim et',tupAl:'Dolu oksijen tüpünü al (yeşil tüpler)'};
+const ADIM={dosyaAl:'İstem dosyasını hemşireden al',ilacAl:'Dosyayı eczacıya ver, ilacı teslim al',ilacVer:'İlacı ve dosyayı hemşireye ver',numAl:'Numuneyi taşıma çantasına koy',numVer:'Numuneyi laborantla birlikte kaydet',ambAl:'Hastayı ambulanstan sedyene çek',helAl:'Hastayı helikopterden sedyene çek',hastaAl:'Hastayı al',cekim:'Hastayı çekime al',yatir:'Hastayı yatağa çek',ugurla:'Hastayı yakınlarına teslim et',gorVer:'Hastayı teknikere teslim et',gorAl:'Çekimi biten hastayı al',exAl:'Ex hastayı teslim al',morg:'Morga teslim et',kanAl:'Kan merkezinden torbayı al',kanVer:'Kanı hemşireye teslim et',tupAl:'Dolu oksijen tüpünü al (yeşil tüpler)'};
 const soru=(b,m,d,y,ac='')=>({b,m,l:karis([d,...y]),d,ac});
 const SORU={
  vital(){const s=tam(84,99),n=tam(58,138),t=tam(85,178),a=(36+Math.random()*3).toFixed(1).replace('.',','),k=s<90||n>125||t<90;return soru('Vital bulgular',`SpO₂ %${s}, nabız ${n}, büyük tansiyon ${t}, ateş ${a} °C. Oyun kuralı: SpO₂ 90 altı, nabız 125 üstü ya da tansiyon 90 altı hemen bildirilir.`,k?'Doktora hemen haber ver':'Takip formuna kaydet',[k?'Takip formuna kaydet':'Doktora hemen haber ver','Monitörü kapat'],k?'Sınır dışı değer bildirilir.':'Değerler takip sınırları içinde.')},
@@ -133,3 +135,5 @@ const UNVAN=[['Yeni personel',0,'Standart çalışma'],['Deneyimli personel',120
 const VARD=[['Sabah',8],['Akşam',16],['Gece',0]];
 
 const odaAd=ad=>odalar.find(o=>o.ad===ad),GOR=new Set(['ron','tom','mr']),UCRET=[3000,3500,6000,2800,3000,2900,3200];
+
+const KAN=['Eritrosit süspansiyonu','Taze donmuş plazma','Trombosit süspansiyonu'],GRUP=['A Rh+','0 Rh+','B Rh+','AB Rh+','A Rh−','0 Rh−','B Rh−','AB Rh−'],grupOf=h=>GRUP[[0,0,0,0,1,1,1,2,2,3,4,5,6,7][ozet(h[2]+'g')*14|0]];
