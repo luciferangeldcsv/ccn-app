@@ -1,5 +1,5 @@
 /* Hastane planı, kişiler, işler. Koordinatlar metre; ızgara hücresi 1 m. */
-const TAU=Math.PI*2,NB=7,H=42,BX=[...Array(NB)].map((_,i)=>15+48*i),DX1=BX[NB-1]+48,W=DX1+13;
+const TAU=Math.PI*2,NB=7,H=50,CT=6,ZO=28,ZM=24,ZS=39,BX=[...Array(NB)].map((_,i)=>15+48*i),DX1=BX[NB-1]+48,W=DX1+13;
 const rnd=(a,b)=>a+Math.random()*(b-a),tam=(a,b)=>Math.floor(rnd(a,b+1)),sec=a=>a[Math.random()*a.length|0],kis=(v,a,b)=>Math.max(a,Math.min(b,v));
 const karis=a=>{a=[...a];for(let i=a.length-1;i>0;i--){const j=Math.random()*(i+1)|0;[a[i],a[j]]=[a[j],a[i]]}return a};
 const aci=a=>{while(a>Math.PI)a-=TAU;while(a<-Math.PI)a+=TAU;return a};
@@ -7,8 +7,10 @@ const ozet=s=>{let h=2166136261;for(const c of String(s))h=Math.imul(h^c.charCod
 const kacis=s=>String(s??'').replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
 const buyuk=s=>s?s[0].toLocaleUpperCase('tr')+s.slice(1):'';
 
-const KAT=['Bodrum','Zemin','1. kat','2. kat','Çatı'],KK=['B','Z','1','2','Ç'];
-const BLOK=['Acil Servis','Genel Hastane','Kalp Damar','Nöroloji Ortopedi','Çocuk','Kadın Doğum ve FTR','Onkoloji'];
+const KAT=['Bodrum','Zemin','1. kat','2. kat','3. kat','4. kat','Çatı'],KK=['B','Z','1','2','3','4','Ç'];
+/* Ana kütle: bodrum, zemin, 1. kat. Üstünde karşılıklı kuleler: kuzeyde MH2, MH1, MH3; güneyde MH4, MH5, MH6 */
+const BLOK=['Acil Servis','MH2 ve MH4','MH2 ve MH4','MH1 ve MH5','MH1 ve MH5','MH3 ve MH6','MH3 ve MH6'],KULE={MH1:'Genel Hastane',MH2:'Kalp Damar Hastanesi',MH3:'Nöroloji Ortopedi Hastanesi',MH4:'Çocuk Hastanesi',MH5:'Kadın Doğum Hastanesi',MH6:'Onkoloji Hastanesi'},CIFT=[['MH2','MH4'],['MH1','MH5'],['MH3','MH6']];
+const kuleKod=(b,kuzey)=>b?CIFT[(b-1)>>1][kuzey?0:1]:'',bolge=(f,x,z)=>{const b=kis(Math.floor((x-15)/48),0,NB-1);return f===CT?'Heliport':!b?'Acil Servis':f<3?'Ana Kütle, '+kuleKod(b,z<ZO)+' altı':kuleKod(b,z<ZO)+' '+KULE[kuleKod(b,z<ZO)]};
 const RENK={k:'#d0342c',s:'#eeb21c',y:'#3a9a58',p:'#1b6265',m:'#2f6c9e',v:'#7a5a94'};
 /* 16 oda: N0..N4, M1 M2 M4, S0..S7.  Ad#adet|tip|alan rengi */
 const PLAN=[
@@ -21,62 +23,58 @@ const PLAN=[
   'Radyoterapi|tom;Nükleer Tıp|tom;PET BT|tom;Hızlandırıcı|tom;Kapalı Otopark D|oto;Radyasyon Güvenliği|ofis;İlaç Hazırlama|ecz;Kurşun Oda|depo;Fizik Mühendisliği|ofis;Depo#4|depo;Arşiv|ars;Teknik Oda#2|tek'],
  ['Kırmızı Alan 1|kir|k;Kırmızı Alan 2|kir|k;Kırmızı Alan 3|kir|k;Kırmızı Alan 4|kir|k;Triyaj ve Acil Kayıt|kayit|k;Kırmızı Alan 5|kir|k;Kırmızı Alan 6|kir|k;Kırmızı Alan 7|kir|k;Kırmızı Alan 8|kir|k;Kırmızı Alan 9|kir|k;Kırmızı Alan 10|kir|k;Kırmızı Alan 11|kir|k;Kırmızı Alan 12|kir|k;Acil Eczane|ecz;Acil Laboratuvar|lab;Acil Hemşire Deski|ofis',
   'Röntgen 1|ron;Röntgen 2|ron;Tomografi 1|tom;Tomografi 2|tom;Görüntüleme Kayıt|kayit;Gözlem 5|goz|s;Gözlem 6|goz|s;Gözlem 7|goz|s;Gözlem 1|goz|y;Gözlem 2|goz|y;Gözlem 3|goz|y;Gözlem 4|goz|y;Görüntüleme Bekleme|bekle;Ultrason|pol;Gözlem 8|goz|s;Gözlem 0|goz|s',
-  'Hasta Kabul|kayit;Taburcu İşlemleri|kayit;MR#2|mr;Kardiyoloji Bekleme|bekle;Kan Alma|lab;EKO|pol;Güvenlik Amirliği|ofis;Kardiyoloji Polikliniği#3|pol;Kalp Damar Polikliniği#2|pol;Efor Testi|pol;Holter|pol;Kafeterya|kaf',
-  'Danışma|kayit;Radyoloji|ron;Tomografi|tom;Nöroloji MR|mr;Poliklinik Bekleme|bekle;Alçı Odası|pol;EEG|pol;EMG|pol;Nöroloji Polikliniği#2|pol;Ortopedi Polikliniği#3|pol;Beyin Cerrahisi Polikliniği|pol;Dahiliye Polikliniği|pol;Göz Polikliniği|pol',
-  'Çocuk Acil Kırmızı Alan|kir|k;Çocuk Acil Kayıt|kayit|k;Çocuk Röntgen|ron;Oyun Salonu|bekle;Çocuk Bekleme|bekle;Çocuk Gözlem 1|goz|s;Çocuk Gözlem 2|goz|s;Çocuk Gözlem 3|goz|y;Çocuk Polikliniği#4|pol;Aşı Odası|pol;Çocuk Kan Alma|lab;Çocuk Eczanesi|ecz;Kantin|kaf',
-  'Kadın Doğum Acil|kir|k;Gebe Kayıt|kayit;Fizik Tedavi Salonu|fiz;Robotik Yürüme|fiz;Bekleme Salonu|bekle;NST Odası|pol;Ultrason|pol;Ergoterapi|fiz;Kadın Doğum Polikliniği#4|pol;FTR Polikliniği#2|pol;Diyetisyen|pol;Kantin|kaf',
-  'Ana Danışma|kayit;Mamografi|ron;Onkoloji Tomografi|tom;Ana Kafeterya|kaf;Ana Bekleme Salonu|bekle;Banka ve PTT|ofis;Mescit|bos;Hasta Hakları|ofis;Onkoloji Polikliniği#4|pol;Hematoloji Polikliniği|pol;Sosyal Hizmet|ofis;Psikoloji|pol;Onkoloji Eczanesi|ecz'],
+  'Hasta Kabul|kayit;MR#2|mr;Kardiyoloji Bekleme|bekle;Kardiyoloji Polikliniği 1|pol;EKO|pol;Efor Testi|pol;Kan Alma|lab;Çocuk Acil Kayıt|kayit|k;Çocuk Acil Kırmızı Alan|kir|k;Çocuk Gözlem#2|goz|s;Çocuk Bekleme|bekle;Çocuk Polikliniği#2|pol;Çocuk Eczanesi|ecz',
+  'Danışma|kayit;Genel Bekleme Salonu|bekle;Dahiliye Polikliniği#2|pol;Göz Polikliniği|pol;Güvenlik Amirliği|ofis;Taburcu İşlemleri|kayit;Kan Alma Merkezi|lab;Gebe Kayıt|kayit;Kadın Doğum Acil|kir|k;NST Odası|pol;Kadın Doğum Polikliniği#2|pol;Kadın Doğum Bekleme|bekle;Tüp Bebek|lab;Kadın Doğum Eczanesi|ecz',
+  'Kafeterya|kaf;Genel Cerrahi Polikliniği#2|pol;KBB Polikliniği|pol;Üroloji Polikliniği|pol;Diyetisyen|pol;Kantin|kaf;Hasta Hakları|ofis;Gebe Okulu|top;Ultrason 2|pol;FTR Polikliniği#2|pol;Fizik Tedavi Salonu|fiz;Ergoterapi|fiz;Robotik Yürüme|fiz;Bekleme Salonu|bekle',
+  'Nöroloji Polikliniği#2|pol;EEG|pol;Ortopedi Polikliniği#2|pol;EMG|pol;Alçı Odası|pol;Nöroloji Bekleme|bekle;Onkoloji Kayıt|kayit;Onkoloji Polikliniği#3|pol;Onkoloji Bekleme|bekle;Mamografi|ron;Onkoloji Tomografi|tom;Onkoloji Eczanesi|ecz',
+  'Ana Danışma|kayit;Ana Bekleme Salonu|bekle;Ana Kafeterya|kaf;Beyin Cerrahisi Polikliniği|pol;Ortopedi Polikliniği 3|pol;Banka ve PTT|ofis;Mescit|bos;Market|kaf;Hematoloji Polikliniği#2|pol;Psikoloji|pol;Sosyal Hizmet|ofis;Kemoterapi Danışma|ofis;Onkoloji Polikliniği 4|pol;Radyoterapi Polikliniği|pol;Hasta Yakını Salonu|bekle'],
  ['Acil Yoğun Bakım#4|ybu|k;Acil Ameliyathane|amel|m;Acil Uyandırma|uya|m;Acil Anjiyo|anj|m;Hekim Odası|ofis;Uzun Gözlem#4|goz|s;Yanık Ünitesi#2|ybu|v;Yakın Bilgilendirme|top;Depo|depo',
-  'Genel Yoğun Bakım 3|ybu|k;Cerrahi Yoğun Bakım|ybu|v;Genel Yoğun Bakım#2|ybu|v;Uyandırma Odası|uya|m;Ameliyathane#3|amel|m;Uzun Gözlem#4|goz|s;Hekim Odası|ofis;Yakın Bilgilendirme|top;Hemşire Deski|ofis;Yoğun Bakım Deposu|depo',
-  'Anjiyo#2|anj|m;Kalp Ameliyathanesi#2|amel|m;Koroner Yoğun Bakım|ybu|v;KVC Yoğun Bakım#2|ybu|v;Kalp Uyandırma|uya|m;Ara Yoğun Bakım#4|ybu|v;Perfüzyon Odası|tek;Cerrah Odası|per;Hasta Yakını Salonu|bekle;Steril Depo|ster',
-  'Ortopedi Ameliyathanesi#2|amel|m;Beyin Ameliyathanesi|amel|m;Nöroloji Yoğun Bakım|ybu|v;Ortopedi Uyandırma|uya|m;İnme Merkezi#2|ybu|v;Nöro Anjiyo|anj|m;Beyin Cerrahisi Yoğun Bakım#4|ybu|v;Cerrah Odası|per;Cerrahi Malzeme|depo;Anestezi Odası|ofis;Bilgilendirme|top',
-  'Çocuk Ameliyathanesi#2|amel|m;Yenidoğan Yoğun Bakım#2|kuv|v;Çocuk Uyandırma|uya|m;Çocuk Yoğun Bakım#3|ybu|v;Çocuk Yoğun Bakım İzole#4|ybu|v;Anne Oteli|per;Süt Bankası|lab;Bilgilendirme|top;Depo|depo',
-  'Doğumhane#2|dog|v;Sezaryen Ameliyathanesi#2|amel|m;Doğum Uyandırma|uya|m;Travay Odası#3|dog|v;Lohusa Odası#4|servis;Ebe Odası|per;Gebe Okulu|top;Emzirme Odası|bekle;Tüp Bebek|lab',
-  'Onkoloji Ameliyathanesi#2|amel|m;Kemoterapi#2|diy|m;Onkoloji Uyandırma|uya|m;Onkoloji Yoğun Bakım#3|ybu|v;Kemik İliği Nakli#4|ybu|v;Aferez|lab;Terapi Odası|pol;Hemşire Odası|per;Depo|depo'],
- ['Acil Dahiliye Servisi#3|servis;Acil Cerrahi Servisi#2|servis;Hemşire Odası|per;Servis Eczanesi|ecz;Doktor Odası|ofis;Toksikoloji Servisi#2|servis;Travma Servisi#3|servis;İzole Oda#2|servis;Servis Sekreterliği|ofis',
-  'Dahiliye Servisi#3|servis;Göğüs Hastalıkları|servis;Diyaliz|diy|m;Hemşire Odası|per;Servis Eczanesi|ecz;Doktor Odası|ofis;Genel Cerrahi#3|servis;Gastroenteroloji|servis;Nefroloji|servis;Enfeksiyon|servis;Üroloji|servis;Servis Sekreterliği|ofis',
-  'Kardiyoloji Servisi#4|servis;Kalp Damar Cerrahisi|servis;Hemşire Odası|per;Efor Laboratuvarı|fiz;Doktor Odası|ofis;Kardiyoloji Odası#4|servis;KVC Odası#3|servis;Servis Sekreterliği|ofis',
-  'Nöroloji Servisi#2|servis;Ortopedi Servisi#3|servis;Hemşire Odası|per;Rehabilitasyon Odası|fiz;Doktor Odası|ofis;Beyin Cerrahisi Servisi#3|servis;Ortopedi Odası#4|servis;Servis Sekreterliği|ofis',
-  'Çocuk Servisi#4|servis;Çocuk Cerrahisi|servis;Hemşire Odası|per;Hastane Okulu|top;Doktor Odası|ofis;Çocuk Kardiyoloji#2|servis;Çocuk Nöroloji#2|servis;Çocuk Onkoloji#3|servis;Servis Sekreterliği|ofis',
-  'Kadın Doğum Servisi#3|servis;FTR Salonu#2|fiz;Hemşire Odası|per;Konuşma Terapisi|pol;Doktor Odası|ofis;Rehabilitasyon Servisi#4|servis;Jinekoloji Servisi#3|servis;Servis Sekreterliği|ofis',
-  'Onkoloji Servisi#3|servis;Konferans Salonu|top;Personel Kafeteryası|kaf;Başhekimlik|ofis;İnsan Kaynakları|ofis;Hastane Müdürlüğü|ofis;Hematoloji Servisi#3|servis;Palyatif Bakım#3|servis;Mali İşler|ofis;Bilgi İşlem|tek']
+  'Genel Yoğun Bakım 3|ybu|k;Cerrahi Yoğun Bakım|ybu|v;Genel Yoğun Bakım#2|ybu|v;Uyandırma Odası|uya|m;Ameliyathane#3|amel|m;Uzun Gözlem 5|goz|s;Uzun Gözlem 6|goz|s;Uzun Gözlem 7|goz|s;Uzun Gözlem 8|goz|s;Hekim Odası 2|ofis;Yakın Bilgilendirme 2|top;Hemşire Deski|ofis;Yoğun Bakım Deposu|depo',
+  'Anjiyo#2|anj|m;Koroner Yoğun Bakım|ybu|v;KVC Yoğun Bakım#2|ybu|v;Kalp Ameliyathanesi#2|amel|m;Kalp Uyandırma|uya|m;Çocuk Yoğun Bakım#3|ybu|v;Yenidoğan Yoğun Bakım#2|kuv|v;Çocuk Ameliyathanesi|amel|m;Çocuk Uyandırma|uya|m;Süt Bankası|lab',
+  'Yemekhane#3|kaf;Yemekhane Mutfağı|mut;Yemekhane 4|kaf;Bulaşıkhane|mut;Diyet Mutfağı|mut;Yemekhane Deposu|depo;Doğumhane#2|dog|v;Sezaryen Ameliyathanesi|amel|m;Doğum Uyandırma|uya|m;Travay Odası#3|dog|v;Emzirme Odası|bekle',
+  'Ameliyathane 4|amel|m;Ameliyathane 5|amel|m;Ameliyathane 6|amel|m;Uyandırma Odası 2|uya|m;Anestezi Yoğun Bakım|ybu|v;Steril Depo|ster;Cerrah Odası|per;Anestezi Odası|ofis;Lohusa Odası#4|servis;Ebe Odası|per;Kadın Doğum Yoğun Bakım|ybu|v;Bilgilendirme|top;Kadın Doğum Ameliyathanesi|amel|m',
+  'Nöroloji Yoğun Bakım|ybu|v;İnme Merkezi#2|ybu|v;Beyin Cerrahisi Yoğun Bakım#2|ybu|v;Beyin Ameliyathanesi|amel|m;Ortopedi Ameliyathanesi#2|amel|m;Onkoloji Yoğun Bakım#3|ybu|v;Kemik İliği Nakli#4|ybu|v;Onkoloji Uyandırma|uya|m',
+  'Nöro Anjiyo|anj|m;Ortopedi Uyandırma|uya|m;Konferans Salonu|top;Başhekimlik|ofis;İnsan Kaynakları|ofis;Hastane Müdürlüğü|ofis;Mali İşler|ofis;Bilgi İşlem|tek;Onkoloji Ameliyathanesi#2|amel|m;Kemoterapi#4|diy|m;Aferez|lab;Personel Kafeteryası|kaf'],
+ ...[2,3,4].map(k=>{const N=[['Kardiyoloji','Kalp Damar Cerrahisi','Ritim ve Kalp Yetmezliği'],['Dahiliye','Genel Cerrahi','Göğüs Hastalıkları'],['Nöroloji','Ortopedi','Beyin Cerrahisi']],S=[['Çocuk Servisi','Çocuk Cerrahisi','Çocuk Onkoloji'],['Kadın Doğum','Jinekoloji','FTR Servisi'],['Onkoloji','Hematoloji','Palyatif Bakım']],A=[['Acil Dahiliye','Acil Cerrahi'],['Travma','Toksikoloji'],['Enfeksiyon','İzole Oda']][k-2];
+  return[...Array(NB)].map((_,b)=>{const t=b?(b-1)>>1:0,e=b?(b-1)&1:0,no=i=>k+String(i+1+(e?10:0)).padStart(2,'0'),nn=b?CIFT[t][0]+' '+N[t][k-2]:A[0],ss=b?CIFT[t][1]+' '+S[t][k-2]:A[1];
+   return[...[0,1,2,3].map(i=>`${nn} ${no(i)}|servis`),b?`${CIFT[t][0]} Yoğun Bakım ${no(4)}|ybu|v`:`${nn} ${no(4)}|servis`,'Hemşire Odası|per',e?'Hasta Yakını Salonu|bekle':'Servis Eczanesi|ecz',e?'Kat Kantini|kaf':'Doktor Odası|ofis',...[0,1,2,3,4,5].map(i=>`${ss} ${no(i+20)}|servis`),b?`${CIFT[t][1]} Yoğun Bakım ${no(26)}|ybu|v`:'Servis Sekreterliği|ofis',e?'Servis Sekreterliği|ofis':'Hasta Yakını Salonu|bekle'].join(';')})})
 ];
 const YATAK=new Set(['goz','kir','ybu','servis','dog']);
 const ODA={},odalar=[],AC=new Set();
 const SN=[[1,8],[10,17],[19,26],[28,35],[37,47]],SM=[[5,9],[11,15],[17,21],[28,32],[34,38],[40,43]];
-function odaEkle(f,b,s,ad,tip,alan,r,bant){const x1=BX[b]+r[0],x2=BX[b]+r[1],z1=bant==='N'?8:bant==='M'?22:34,z2=bant==='N'?14:bant==='M'?27:40;
+function odaEkle(f,b,s,ad,tip,alan,r,bant){const x1=BX[b]+r[0],x2=BX[b]+r[1],z1=bant==='N'?6:bant==='M'?ZM+1:ZS+1,z2=bant==='N'?14:bant==='M'?30:48;
  const o={id:KK[f]+'ABCDEFG'[b]+s,ad,tip,alan:alan||'',f,b,s,bant,x1,x2,z1,z2,cx:(x1+x2+1)/2,zd:bant==='N'?15:z1,a:bant==='N'?Math.PI:0,D:z2-z1+1,w:x2-x1+1,kor:bant==='S'?'B':'A'};
  const tek=o.w&1;o.k1=tek?x1+(o.w-3)/2:x1+o.w/2-1;o.k2=o.k1+(tek?2:1);o.kw=o.k2-o.k1+1;o.ca=Math.cos(o.a);o.sa=Math.sin(o.a);ODA[o.id]=o;odalar.push(o)}
 PLAN.forEach((k,f)=>k.forEach((t,b)=>{const p=t.split(';').flatMap(u=>{const[a,tip,al]=u.split('|'),[ad,n]=a.split('#');return n?[...Array(+n)].map((_,i)=>[ad+' '+(i+1),tip,al]):[[ad,tip,al]]}).slice(0,16);
  p.forEach((u,i)=>{const m=[1,2,4][i-5];if(i<5)odaEkle(f,b,'N'+i,...u,SN[i],'N');else if(i<8)odaEkle(f,b,'M'+m,...u,SM[m],'M');else odaEkle(f,b,'S'+(i-8),...u,[1+6*(i-8),5+6*(i-8)],'S')})}));
-for(let f=0;f<5;f++)for(let b=0;b<(f===4?1:NB);b++){if(f<4)odaEkle(f,b,'M0','Sedye Parkı','ekp','',SM[0],'M');odaEkle(f,b,'M3','Asansör','asa','',SM[3],'M');odaEkle(f,b,'M5','Merdiven','mer','',SM[5],'M')}
+for(let f=0;f<=CT;f++)for(let b=0;b<(f===CT?1:NB);b++){if(f<CT)odaEkle(f,b,'M0','Sedye Parkı','ekp','',SM[0],'M');odaEkle(f,b,'M3','Asansör','asa','',SM[3],'M');odaEkle(f,b,'M5','Merdiven','mer','',SM[5],'M')}
 /* açık alanlar: ambulans, ana giriş, heliport */
 const acik=(id,ad,tip,f,b,x1,x2,zx,cx,a,kx,alan='')=>ODA[id]={id,ad,tip,alan,f,b,x1,x2,z1:1,z2:40,cx,zd:18.5,a,ca:Math.cos(a),sa:Math.sin(a),D:5,w:5,kor:'A',bant:'Y',zx,kx};
-const AMB=acik('AMB','Ambulans Karşılama','amb',1,0,1,14,14,12.2,-Math.PI/2,14,'k'),ANA=acik('ANA','Ana Giriş','ana',1,NB-1,DX1+1,W-2,DX1+1,DX1+3,Math.PI/2,DX1+1),HEL=acik('HEL','Heliport','hel',4,0,16,62,31,30.2,-Math.PI/2,33,'k');
+const AMB=acik('AMB','Ambulans Karşılama','amb',1,0,1,14,14,12.2,-Math.PI/2,14,'k'),ANA=acik('ANA','Ana Giriş','ana',1,NB-1,DX1+1,W-2,DX1+1,DX1+3,Math.PI/2,DX1+1),HEL=acik('HEL','Heliport','hel',CT,0,16,62,31,30.2,-Math.PI/2,33,'k');
 const izgara=KAT.map((_,f)=>{const g=new Uint8Array(W*H).fill(1),ac=(x1,x2,z1,z2,v=0)=>{for(let z=z1;z<=z2;z++)for(let x=x1;x<=x2;x++)g[z*W+x]=v};
- if(f<4)for(let b=0;b<NB;b++){const o=BX[b];ac(o+1,o+47,16,20);ac(o+1,o+47,29,32);for(const c of[[1,3],[23,26],[45,47]])ac(o+c[0],o+c[1],16,32);if(b){ac(o,o,16,20);ac(o,o,29,32)}}
- else{ac(16,62,8,40);ac(42,59,21,28,1)}
- if(f===1){ac(1,14,1,40);ac(15,15,16,24);ac(DX1+1,W-2,1,40);ac(DX1,DX1,16,20)}
- for(const o of odalar)if(o.f===f){ac(o.x1,o.x2,o.z1,o.z2);if(o.bant==='N')ac(o.k1,o.k2,15,15);else if(o.bant==='S')ac(o.k1,o.k2,33,33);else ac(o.k1,o.k2,21,21)}
+ if(f<CT)for(let b=0;b<NB;b++){const o=BX[b];ac(o+1,o+47,16,23);ac(o+1,o+47,32,38);for(const c of[[1,3],[23,26],[45,47]])ac(o+c[0],o+c[1],16,38);if(b){ac(o,o,16,23);ac(o,o,32,38)}}
+ else{ac(16,62,8,44);ac(42,59,24,31,1)}
+ if(f===1){ac(1,14,1,40);ac(15,15,16,23);ac(DX1+1,W-2,1,40);ac(DX1,DX1,16,23)}
+ for(const o of odalar)if(o.f===f){ac(o.x1,o.x2,o.z1,o.z2);if(o.bant==='N')ac(o.k1,o.k2,15,15);else if(o.bant==='S')ac(o.k1,o.k2,ZS,ZS);else ac(o.k1,o.k2,ZM,ZM)}
  return g});
 const dolu=(f,x,z)=>x<0||z<0||x>=W||z>=H?1:izgara[f][z*W+x];
 const hucre=KAT.map((_,f)=>{const m=new Map();for(const o of odalar)if(o.f===f)for(let z=o.z1;z<=o.z2;z++)for(let x=o.x1;x<=o.x2;x++)m.set(z*W+x,o);return m});
-function odaBul(f,x,z){if(f===1){if(x<15)return AMB;if(x>=DX1+1)return ANA}const i=Math.floor(x),j=Math.floor(z),r=hucre[f].get(j*W+i)||hucre[f].get((j+(j===15?-1:j===33||j===21?1:0))*W+i);return r||(f===4?HEL:undefined)}
+function odaBul(f,x,z){if(f===1){if(x<15)return AMB;if(x>=DX1+1)return ANA}const i=Math.floor(x),j=Math.floor(z),r=hucre[f].get(j*W+i)||hucre[f].get((j+(j===15?-1:j===ZS||j===ZM?1:0))*W+i);return r||(f===CT?HEL:undefined)}
 const LP=(o,x,z)=>[o.cx+x*o.ca+z*o.sa,o.zd-x*o.sa+z*o.ca];
-const KZ={A:18.5,B:31},BAG=BX.flatMap(b=>[b+2.5,b+25,b+46.5]);
+const KZ={A:20,B:35.5},BAG=BX.flatMap(b=>[b+2.5,b+25,b+46.5]);
 const nokta=o=>o.px!==undefined?[o.px,o.pz]:o.bant==='Y'?[o.cx,18.5]:LP(o,0,o.tip==='asa'?1.6:2);
 /* koridorda duvar dibinden değil ortadan git: kenardaki eşyaya takılma */
-function yolBul(f,x,z,o,hat){const p=yolBul_(f,x,z,o,hat);if(f<4&&p.length>1&&Math.abs(p[1][0]-x)>5&&!odaBul(f,x,z))for(const k of[KZ.A,KZ.B])if(Math.abs(z-k)>.9&&Math.abs(z-k)<2.7)p.splice(1,0,[x+Math.sign(p[1][0]-x)*.8,k]);return p}
+function yolBul(f,x,z,o,hat){const p=yolBul_(f,x,z,o,hat);if(f<CT&&p.length>1&&Math.abs(p[1][0]-x)>5&&!odaBul(f,x,z))for(const k of[KZ.A,KZ.B])if(Math.abs(z-k)>1.8&&Math.abs(z-k)<4.1)p.splice(1,0,[x+Math.sign(p[1][0]-x)*.8,k]);return p}
 function yolBul_(f,x,z,o,hat){const p=[[x,z]],son=nokta(o),r=o.px===undefined||Math.hypot(x-o.px,z-o.pz)>6?odaBul(f,x,z):o;let k,cx=x;
  if(r===o)return[...p,son];
- if(r&&r.bant!=='Y'){const d=LP(r,0,.3);if((x-r.cx)*r.sa+(z-r.zd)*r.ca>.6)p.push(d);k=r.kor;cx=d[0]}else if(r){k='A';cx=r.kx;if(r===ANA?x>cx:x<cx)p.push([cx,18.5]);else cx=x}else k=z<=21.1?'A':z>=28.9?'B':null;
- const tx=o.px!==undefined?o.px:o.bant==='Y'?o.kx:o.cx,tk=o.px!==undefined?(o.pz<25?'A':'B'):o.kor,or=!r&&!!k;if(!r&&!or)k=tk;
+ if(r&&r.bant!=='Y'){const d=LP(r,0,.3);if((x-r.cx)*r.sa+(z-r.zd)*r.ca>.6)p.push(d);k=r.kor;cx=d[0]}else if(r){k='A';cx=r.kx;if(r===ANA?x>cx:x<cx)p.push([cx,KZ.A]);else cx=x}else k=z<=ZM+.1?'A':z>=31.9?'B':null;
+ const tx=o.px!==undefined?o.px:o.bant==='Y'?o.kx:o.cx,tk=o.px!==undefined?(o.pz<ZO?'A':'B'):o.kor,or=!r&&!!k;if(!r&&!or)k=tk;
  if(k!==tk){const g=c=>Math.abs(c-cx)*1.02+Math.abs(c-tx),b0=BAG.reduce((a,c)=>g(c)<g(a)?c:a),b=hat&&hat.o===o&&g(hat.b)<g(b0)+5?hat.b:b0;if(hat){hat.b=b;hat.o=o}if(!or)p.push([cx,KZ[k]]);if(!or||Math.abs(cx-b)>=1)p.push([b,KZ[k]]);p.push([b,KZ[tk]])}else if(!or&&Math.abs(cx-tx)>=1)p.push([cx,KZ[k]]);
  if(k!==tk||Math.abs(cx-tx)>=1||o.bant==='Y'&&!r)p.push([tx,KZ[tk]]);if(o.px===undefined&&o.bant!=='Y')p.push(LP(o,0,.3));p.push(son);return p}
 const uzun=p=>{let u=0;for(let i=1;i<p.length;i++)u+=Math.hypot(p[i][0]-p[i-1][0],p[i][1]-p[i-1][1]);return u};
 const blokOf=x=>kis(Math.floor((x-15)/48),0,NB-1);
-const asansor=(f,b)=>ODA[KK[f]+'ABCDEFG'[f===4?0:b]+'M3'],park=(f,b)=>ODA[KK[f]+'ABCDEFG'[b]+'M0'];
-const uzak=(a,b)=>Math.abs(a.f-b.f)*35+Math.abs(a.cx-b.cx)+(a.kor!==b.kor?12:0);
+const asansor=(f,b)=>ODA[KK[f]+'ABCDEFG'[f===CT?0:b]+'M3'],park=(f,b)=>ODA[KK[f]+'ABCDEFG'[b]+'M0'];
+const uzak=(a,b)=>Math.abs(a.f-b.f)*35+Math.abs(a.cx-b.cx)+(a.kor!==b.kor?16:0);
 const enYakin=(tip,o,kos=()=>1)=>{let e=null,u=1e9;for(const q of odalar)if((Array.isArray(tip)?tip.includes(q.tip):q.tip===tip)&&kos(q)){const d=uzak(q,o);if(d<u){u=d;e=q}}return e};
 
 /* ---------- kişiler ---------- */
@@ -102,7 +100,7 @@ const SOHBET=[['Gece nasıldı?','Sorma, acil doluydu.'],['Çaya iniyor musun?',
 const ILAC=['Seftriakson 1 g flakon;Seftriakson 500 mg flakon','İnsülin glarjin kalem;İnsülin aspart kalem','Heparin 25.000 IU flakon;Heparin 5.000 IU flakon','Parasetamol 1 g infüzyon;Pantoprazol 40 mg flakon','Metoprolol 5 mg ampul;Metoklopramid 10 mg ampul','Ampisilin 1 g flakon;Amikasin 500 mg flakon','Sefazolin 1 g flakon;Sefepim 1 g flakon','Dopamin 200 mg ampul;Dobutamin 250 mg flakon'].map(s=>s.split(';'));
 const NUM=['Hemogram ve biyokimya tüpleri','Kan gazı örneği','Kan kültürü şişeleri','Koagülasyon tüpü','İdrar örneği'];
 // kaynak, hedef, araç, açıklama, ekler (o oksijen, s serum, m maske, d gidiş dönüş), öncelik
-const NAKIL=[[['goz'],'ybu','sedye','Solunum sıkıntısı arttı, yoğun bakım yatağı hazır','os',1],[['kir'],'ybu','sedye','Acilden yoğun bakıma devir','os',1],[['goz','kir'],'tom','sedye','Kontrastlı tomografi','sd',1],[['goz','servis'],'ron','sandalye','Akciğer grafisi, damlacık izolasyonu','md',2],[['goz','servis'],'mr','sedye','Beyin MR','d',2],[['kir','goz'],'anj','sedye','Kalp krizi şüphesi, anjiyo ekibi bekliyor','os',1],[['kir','goz'],'amel','sedye','İç kanama, acil ameliyat','os',1],[['ybu'],'tom','sedye','Yoğun bakım hastası kontrol tomografisi','osd',1],[['servis'],'amel','sedye','Planlı ameliyat, aç ve hazır','s',2],[['uya'],'servis','sedye','Uyandı, servis yatağına dönüyor','os',2],[['goz'],'servis','sedye','Yatış kararı verildi','s',3],[['ybu'],'servis','sedye','Yoğun bakımdan servise çıkıyor','o',3],[['servis'],'diy','sandalye','Haftalık diyaliz seansı','',3],[['servis'],'fiz','sandalye','Fizik tedavi programı','',3],[['servis','goz'],'kayit','sandalye','Taburcu, yakınları bekliyor','',3],[['kir','ybu'],'morg','sedye','Ex. Üzeri örtülü, morga nakil','',3]];
+const NAKIL=[[['kir'],'servis','sedye','Yatışı yapıldı, kuleye çıkacak','s',2,'uzak'],[['kir'],'ybu','sedye','Kule yoğun bakımında yer ayrıldı','os',1,'uzak'],[['goz','kir'],'servis','sedye','Servise yatış, yakınları kulede bekliyor','s',2,'uzak'],[['goz'],'ybu','sedye','Solunum sıkıntısı arttı, yoğun bakım yatağı hazır','os',1],[['kir'],'ybu','sedye','Acilden yoğun bakıma devir','os',1],[['goz','kir'],'tom','sedye','Kontrastlı tomografi','sd',1],[['goz','servis'],'ron','sandalye','Akciğer grafisi, damlacık izolasyonu','md',2],[['goz','servis'],'mr','sedye','Beyin MR','d',2],[['kir','goz'],'anj','sedye','Kalp krizi şüphesi, anjiyo ekibi bekliyor','os',1],[['kir','goz'],'amel','sedye','İç kanama, acil ameliyat','os',1],[['ybu'],'tom','sedye','Yoğun bakım hastası kontrol tomografisi','osd',1],[['servis'],'amel','sedye','Planlı ameliyat, aç ve hazır','s',2],[['uya'],'servis','sedye','Uyandı, servis yatağına dönüyor','os',2],[['goz'],'servis','sedye','Yatış kararı verildi','s',3],[['ybu'],'servis','sedye','Yoğun bakımdan servise çıkıyor','o',3],[['servis'],'diy','sandalye','Haftalık diyaliz seansı','',3],[['servis'],'fiz','sandalye','Fizik tedavi programı','',3],[['servis','goz'],'kayit','sandalye','Taburcu, yakınları bekliyor','',3],[['kir','ybu'],'morg','sedye','Ex. Üzeri örtülü, morga nakil','',3]];
 const ONC=['','Acil','Öncelikli','Rutin'];
 const ADIM={dosyaAl:'İstem dosyasını hemşireden al',ilacAl:'Dosyayı eczacıya ver, ilacı teslim al',ilacVer:'İlacı ve dosyayı hemşireye ver',numAl:'Numuneyi taşıma çantasına koy',numVer:'Numuneyi laborantla birlikte kaydet',ambAl:'Hastayı ambulanstan sedyene çek',helAl:'Hastayı helikopterden sedyene çek',hastaAl:'Hastayı al',cekim:'Hastayı çekime al',yatir:'Hastayı yatağa çek',ugurla:'Hastayı yakınlarına teslim et',gorVer:'Hastayı teknikere teslim et',gorAl:'Çekimi biten hastayı al',exAl:'Ex hastayı teslim al',morg:'Morga teslim et',kanAl:'Kan merkezinden torbayı al',kanVer:'Kanı hemşireye teslim et',tupAl:'Dolu oksijen tüpünü al (yeşil tüpler)'};
 const soru=(b,m,d,y,ac='')=>({b,m,l:karis([d,...y]),d,ac});

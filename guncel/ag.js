@@ -2,7 +2,7 @@
 /* Uygulama için çevrim içi oda: herkese açık MQTT aracısı üzerinden, Claude odasıyla aynı arayüz.
    Gelen her veri oyun.js içinde sınırlanıp temizlenir (say, met, temizD). */
 function mqttOda(){
- const ADR=window.AGADRES||['wss://broker.emqx.io:8084/mqtt','wss://broker.hivemq.com:8884/mqtt'],KOK='sehirhastanesi/a3/p/';
+ const ADR=window.AGADRES||['wss://broker.emqx.io:8084/mqtt','wss://broker.hivemq.com:8884/mqtt'],KOK='sehirhastanesi/a4/p/';
  let kim;try{kim=sessionStorage.getItem('agKim')}catch(e){}if(!kim){kim='u'+Math.random().toString(36).slice(2,12);try{sessionStorage.setItem('agKim',kim)}catch(e){}}
  const enc=new TextEncoder(),dec=new TextDecoder(),durum={},es=new Map();let ws=null,acik=false,cb=null,dus=null,kirli=false,sonY=0,sonJ='',sira=0,tampon=new Uint8Array(0),kapali=false;
  const yaz=s=>{const b=enc.encode(s),o=new Uint8Array(b.length+2);o[0]=b.length>>8;o[1]=b.length&255;o.set(b,2);return o};
