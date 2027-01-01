@@ -1,0 +1,1 @@
+window.SURUM=33;window.NOTLAR=["Oyun artık çevrim içi: uygulamayı açan herkes aynı hastanede buluşur", "Sunucuya giren ve çıkan oyuncular ekranda ve Mesajlar'da görünür", "Menüde “Çevrim içi oyuncular” listesi var", "Yeni güncelleme çıkınca ekranda haber verilir"];
