@@ -74,6 +74,23 @@ details li{margin:0 0 8px}details ul{padding-left:18px;margin:0}
 @media (orientation:portrait){#ayar{left:0;width:auto;top:46%}#fon{bottom:54%}#fon img{object-position:34% 50%}#acs{right:24px}#soz{right:24px;bottom:calc(54% + 14px)}#kapak.film #ayar{transform:translateY(102%)}}
 @media (prefers-reduced-motion:reduce){#fon,#fon .k,#fon .m{animation:none;transform:none}#fon .b,#acs,#soz,#ayar,#gecis{transition:none}}
 </style>
+<style>
+#duzB{display:flex;justify-content:space-between;align-items:center;gap:10px;min-height:48px;padding:8px 12px}#duzB small{font-weight:500;font-size:14px;color:#d5dcd8;text-align:right}
+#duzen{position:fixed;inset:0;z-index:40;background:#0c2226;color:#f6f1e3;display:flex}#duzen[hidden]{display:none}
+#duzC{flex:1;min-width:0;height:100%;touch-action:none;cursor:grab}
+#duzS{width:min(54vw,460px);display:flex;flex-direction:column;background:#0a1417}
+#duzP{flex:1;min-height:0;overflow-y:auto;overscroll-behavior:contain;padding:12px 16px 18px;display:grid;gap:8px;align-content:start}
+#duzP h2{font-size:17px;margin:8px 0 0}#duzP button{background:#1c2b30;color:#f6f1e3;border-radius:8px;min-height:44px;padding:6px 10px;text-align:center}#duzP button.on{background:var(--sari);color:var(--ink)}
+#duzP .iki{grid-template-columns:1fr 1fr}#duzP .coklu{grid-template-columns:repeat(7,minmax(0,1fr))}#duzP .coklu button{padding:0}
+.renkler{display:grid;grid-template-columns:repeat(8,minmax(0,1fr));gap:7px}#duzP .renkler button{border:3px solid #ffffff2e;border-radius:50%;aspect-ratio:1;min-height:0;padding:0}#duzP .renkler button.on{border-color:var(--sari)}
+.kay{display:grid;grid-template-columns:58px 44px 1fr 48px;align-items:center;gap:8px;min-height:40px}.kay span{font-weight:700}.kay small{font-size:14px;color:#d5dcd8}.kay small:last-child{text-align:right}.kay input{width:100%;height:34px;accent-color:#eeb21c;padding:0;background:none;border:0}
+#duzS footer{padding:8px 16px max(12px,env(safe-area-inset-bottom))}#duzK{width:100%;min-height:50px;background:var(--kir);color:#fff;font-size:19px;font-weight:700;border-radius:10px}
+.shb{display:flex;justify-content:space-between;align-items:center;gap:14px}.shb h2,.shb p{margin:0}.shb>div:first-child{flex:1}.kalp{width:150px;height:12px;border-radius:6px;background:#0002;overflow:hidden}.kalp i{display:block;height:100%;background:#c9385a;border-radius:6px;transition:width .5s}.talep .kalp{width:100%;margin:6px 0}
+.balon{display:grid;gap:6px;margin:8px 0}.balon p{margin:0;padding:7px 12px;border-radius:12px;max-width:82%;line-height:1.3;font-weight:500}.balon .o{background:#fff;color:#12292b;justify-self:start;border-bottom-left-radius:3px}.balon .ben{background:#1b6265;color:#fff;justify-self:end;border-bottom-right-radius:3px}.balon .iyi{box-shadow:inset 4px 0 0 #2f9a5c}.balon .kotu{box-shadow:inset 4px 0 0 #d0342c}
+@media (orientation:landscape) and (max-height:520px){.cvp{display:grid;grid-template-columns:1fr 1fr;gap:6px}.cvp button{min-height:44px;padding:6px 10px;line-height:1.2}.balon{gap:4px;margin:4px 0}.balon p{padding:5px 11px}.shb h2{font-size:20px}}
+@media (orientation:portrait){#duzen{flex-direction:column}#duzS{width:auto;height:58%}#duzC{width:100%}}
+</style>
+<div id="duzen" hidden><canvas id="duzC" aria-label="Karakter önizleme, döndürmek için sürükle"></canvas><div id="duzS"><div id="duzP"></div><footer><button id="duzK">Tamam</button></footer></div></div>
 <div id="gecis" hidden></div>
 <div id="kapak" class="film">
 <div id="fon" aria-hidden="true"><img src="kapak.webp" alt=""><img class="k" src="kapak-k.webp" alt=""><img class="m" src="kapak-m.webp" alt=""><img class="b" src="kapak-b.webp" alt=""></div><canvas id="yagmur" aria-hidden="true"></canvas>
@@ -82,6 +99,7 @@ details li{margin:0 0 8px}details ul{padding-left:18px;margin:0}
 <div id="ayar"><div class="ic">
 <div id="ust0"><span id="kisi">Bağlantı aranıyor</span><span></span></div>
 <input id="ad" maxlength="16" placeholder="Oyuncu adın" aria-label="Oyuncu adın" autocomplete="off">
+<button id="duzB" type="button">Karakterini düzenle<small>Kadın ya da erkek, saç rengi, vücut yapısı</small></button>
 <h2>Oyun türü</h2>
 <div class="sira tek"><button data-m="personel">Personel<small>Meslek seç, vardiya tut</small></button><button data-m="serbest">Serbest dolaşım<small>Görevsiz gez, konuş</small></button><button data-m="izle">Yaşayan hastane<small>İzle ve yönet</small></button></div>
 <div id="pers"><h2>Meslek</h2><div id="mes"></div><p id="mesA"></p><h2>Vardiya</h2><div class="sira" id="vard"></div></div>
@@ -172,5 +190,6 @@ details li{margin:0 0 8px}details ul{padding-left:18px;margin:0}
 <script src="ag.js"></script>
 <script src="giris.js"></script>
 <script src="oyun.js"></script>
+<script src="sosyal.js"></script>
 </body>
 </html>
