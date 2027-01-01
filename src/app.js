@@ -950,7 +950,7 @@ function setBadge(n) { if (n === lastBadge || NATIVE || !('setAppBadge' in navig
 const $side = document.createElement('aside'); $side.id = 'side'; $side.setAttribute('aria-label', 'Yönetim menüsü'); document.body.prepend($side);
 $side.addEventListener('input', (e) => { if (e.target.id !== 'side-q') return; ui.sideQ = e.target.value; const r = document.getElementById('side-res'); if (r) r.innerHTML = sideResults(); });
 $side.addEventListener('keydown', (e) => { if (e.target.id === 'side-q' && e.key === 'Enter') { const b = $side.querySelector('[data-cal]'); if (b) b.click(); } if (e.target.id === 'side-q' && e.key === 'Escape') { ui.sideQ = ''; e.target.value = ''; document.getElementById('side-res').innerHTML = ''; } });
-$side.addEventListener('click', (e) => { const cb = e.target.closest('[data-cal]'); if (cb) { document.body.classList.remove('side-open'); personCalendar(cb.dataset.cal); return; } const bs = e.target.closest('[data-bsef]'); if (bs) { document.body.classList.remove('side-open'); ui.bSef = Number(bs.dataset.bsef) || 0; srv.bolum = null; go('bolum'); return; } const r = e.target.closest('[data-role]'); if (r) { document.body.classList.remove('side-open'); ui.pRole = r.dataset.role; ui.pSel = null; go('personel'); return; } const b = e.target.closest('[data-view]'); if (b) { document.body.classList.remove('side-open'); go(b.dataset.view); } else if (e.target.closest('[data-side-logout]')) { document.body.classList.remove('side-open'); actions.logout(); } });
+$side.addEventListener('click', (e) => { const cb = e.target.closest('[data-cal]'); if (cb) { document.body.classList.remove('side-open'); personCalendar(cb.dataset.cal); return; } const bs = e.target.closest('[data-bsef]'); if (bs) { document.body.classList.remove('side-open'); ui.bSef = Number(bs.dataset.bsef) || 0; srv.bolum = null; go('bolum'); return; } const r = e.target.closest('[data-role]'); if (r) { document.body.classList.remove('side-open'); ui.pRole = r.dataset.role; ui.pSel = null; go('personel'); return; } if (e.target.closest('[data-oyun]')) { document.body.classList.remove('side-open'); oyunSheet(); return; } const b = e.target.closest('[data-view]'); if (b) { document.body.classList.remove('side-open'); go(b.dataset.view); } else if (e.target.closest('[data-side-logout]')) { document.body.classList.remove('side-open'); actions.logout(); } });
 // telefonda (web) sol menü ☰ ile açılır, dışına dokununca kapanır
 const $menuBtn = document.createElement('button'); $menuBtn.id = 'menuBtn'; $menuBtn.type = 'button'; $menuBtn.setAttribute('aria-label', 'Menüyü aç');
 $menuBtn.innerHTML = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 7h16M4 12h16M4 17h16"/></svg>';
@@ -980,6 +980,7 @@ function renderTabs() {
       <button type="button" class="side-prof" data-act="profil">${avHtml(auth.ben)}<div><b>${esc(auth.ben.ad)}</b><span class="role-badge">${esc(titleOf(auth.ben))}</span></div></button>
       <div class="side-search"><input type="search" id="side-q" placeholder="Kişi ara (ad soyad)" autocomplete="off" value="${esc(ui.sideQ || '')}" aria-label="Kişi ara"><div id="side-res">${sideResults()}</div></div>
       ${sideGroups(un)}
+      <div class="side-grp"><div class="side-sub">Oyun</div><nav class="side-nav"><button type="button" data-oyun="1"><span class="side-emo" aria-hidden="true">🎮</span><span>Şehir Hastanesi oyunu</span></button></nav></div>
       <button type="button" class="side-out" data-side-logout="1">Çıkış yap</button>`;
   } else $side.innerHTML = '';
   if (!show) return;
@@ -3454,6 +3455,15 @@ function viewHospital() {
     ${birim.length ? `<div class="card stack"><h3 style="margin:0">Birimler ve yol tarifi</h3>${birim.map(hsBirimHtml).join('')}</div>` : ''}
     ${acil.length ? `<div class="card stack"><h3 style="margin:0">Acil alanları</h3>${acil.map(hsAcilHtml).join('')}</div>` : ''}
     ${!kule.length && !birim.length && !acil.length ? '<div class="card"><p class="empty" style="margin:0">Sonuç yok.</p></div>' : ''}`;
+}
+// Sol menü → Oyun: Şehir Hastanesi oyununun Android kurulum dosyası (yalnızca Android)
+const OYUN_APK = 'https://github.com/luciferangeldcsv/ccn-app/raw/sehir-hastanesi-apk/Sehir-Hastanesi.apk';
+function oyunSheet() {
+  sheet(`<h3 style="margin:0 0 8px">🎮 Şehir Hastanesi oyunu</h3>
+    <p style="margin:0 0 8px">Hastanede sedye, ilaç ve numune taşıdığın 3 boyutlu oyun. Çevrim içidir: oyunu açan herkes aynı hastanede buluşur.</p>
+    <p class="small muted" style="margin:0 0 12px"><b>Yalnızca Android telefonlar içindir.</b> iPhone'da çalışmaz. Dosya yaklaşık 16 MB.</p>
+    <ol class="small" style="margin:0 0 12px;padding-left:18px"><li>“Oyunu indir” düğmesine bas.</li><li>İnen dosyayı aç; telefon sorarsa “Bu kaynaktan yüklemeye izin ver”i aç.</li><li>Bir kez kurman yeterli, sonraki güncellemeler oyunun içinde kendiliğinden gelir.</li></ol>
+    <div class="row" style="margin-top:14px"><a class="btn primary" href="${OYUN_APK}" rel="noopener" style="text-decoration:none">Oyunu indir (Android)</a><button class="btn" data-x="1">Kapat</button></div>`);
 }
 function hsKuleSheet(kod) {
   const k = HASTANE_KULE.find((x) => x.kod === kod); if (!k) return;
