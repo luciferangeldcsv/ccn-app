@@ -228,7 +228,7 @@ function*merdivenGit(y){const o=odaBul(G.f,G.x,G.z),e=$('asa');e.hidden=false;e.
 function*cayIc(){elAlet='cay';for(let i=0;i<3;i++){yield*bekle(.6);yield*tw(.5,k=>{TUTUS.cay[1]=-.2+.13*Math.sin(k*Math.PI);TUTUS.cay[2]=-.42+.14*Math.sin(k*Math.PI)})}TUTUS.cay[1]=-.2;TUTUS.cay[2]=-.42;elAlet=null;G.en=100;msj('Çay iyi geldi, enerjin doldu','iyi')}
 function*dezenfekte(){eller[0].ozel=V3(-.15,-.3,-.7);eller[1].ozel=V3(.15,-.3,-.7);const e=$('sure');e.hidden=false;e.querySelector('p').textContent=G.hasar?'Sedyeyi onarıyor ve dezenfekte ediyorsun':'Sedyeyi ve ellerini dezenfekte ediyorsun';G.hasar=0;let z=0;yield*tw(2.6,k=>{z++;if(z%4===0)prAt(3,G.x+Math.sin(G.y)*.75,1.05,G.z+Math.cos(G.y)*.75,{sure:.6,hiz:.35,vx:Math.sin(G.y)*.8,vz:Math.cos(G.y)*.8,yer:1.2,renk:[.82,.95,1,.4],boy:.07,buyu:.25});eller[0].ozel.x=-.15+Math.sin(z*.12)*.12;eller[1].ozel.x=.15+Math.sin(z*.12)*.12;eller[1].ozel.z=-.7-.15*Math.sin(z*.05);e.querySelector('i').style.width=k*100+'%';if(z%20===0)bip(2200,.09,'sine',.012,900)});e.hidden=true;indir();G.kir=0;msj('Ekipman temiz','iyi');melodi(880,1175)}
 function katDegis(f){katKur(f);G.f=f;rT=0;G.vx=G.vz=0;katIsik()}
-function isikAyar(g){const a=G.f===CT||G.f===1&&(G.x<15||G.x>DX1+1);sahne.fog.color.copy(sahne.background);isikG.intensity=a?.22+.5*g:.56+.08*g;isikY.intensity=a?.15+1.15*g:.72;isikY.color.set(a?'#ffe7c4':'#fff6e8')}
+function isikAyar(g){const a=G.f===CT||G.f===1&&(G.x<15||G.x>DX1+1);sahne.fog.color.copy(sahne.background);isikG.intensity=a?.22+.5*g:.44+.06*g;isikY.intensity=a?.15+1.15*g:.86;isikY.color.set(a?'#ffe7c4':'#fff6e8')}
 
 /* ---------- ne yapılabilir ---------- */
 const AR={sedye:'sedye',sandalye:'tekerlekli sandalye',araba:'numune arabası',bisiklet:'üç tekerlekli bisiklet',golf:'golf arabası'};
