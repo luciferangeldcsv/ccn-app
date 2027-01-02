@@ -64,7 +64,7 @@ const LP=(o,x,z)=>[o.cx+x*o.ca+z*o.sa,o.zd-x*o.sa+z*o.ca];
 const KZ={A:20,B:35.5},BAG=BX.flatMap(b=>[b+2.5,b+25,b+46.5]);
 const nokta=o=>o.px!==undefined?[o.px,o.pz]:o.bant==='Y'?[o.cx,18.5]:LP(o,0,o.tip==='asa'?1.6:2);
 /* koridorda duvar dibinden değil ortadan git: kenardaki eşyaya takılma */
-function yolBul(f,x,z,o,hat){const p=yolBul_(f,x,z,o,hat);if(f<CT&&p.length>1&&Math.abs(p[1][0]-x)>5&&!odaBul(f,x,z))for(const k of[KZ.A,KZ.B])if(Math.abs(z-k)>1.8&&Math.abs(z-k)<4.1)p.splice(1,0,[x+Math.sign(p[1][0]-x)*.8,k]);return p}
+function yolBul(f,x,z,o,hat){const p=yolBul_(f,x,z,o,hat);if(f<CT&&p.length>1&&Math.abs(p[1][0]-x)>4&&!odaBul(f,x,z)){const u=Math.abs(p[1][0]-x),t=kis((9-u)/5,0,1),n=p[1];for(const k of[KZ.A,KZ.B])if(Math.abs(z-k)>1.8&&Math.abs(z-k)<4.1){p.splice(1,0,[x+Math.sign(n[0]-x)*(.8+(u-.8)*t),k]);break}}return p}
 function yolBul_(f,x,z,o,hat){const p=[[x,z]],son=nokta(o),r=o.px===undefined||Math.hypot(x-o.px,z-o.pz)>6?odaBul(f,x,z):o;let k,cx=x;
  if(r===o)return[...p,son];
  if(r&&r.bant!=='Y'){const d=LP(r,0,.3);if((x-r.cx)*r.sa+(z-r.zd)*r.ca>.6)p.push(d);k=r.kor;cx=d[0]}else if(r){k='A';cx=r.kx;if(r===ANA?x>cx:x<cx)p.push([cx,KZ.A]);else cx=x}else k=z<=ZM+.1?'A':z>=31.9?'B':null;

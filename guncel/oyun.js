@@ -119,14 +119,35 @@ let eller=[];const elKur=()=>{if(eller.length)return;eller=['L','R'].map((y,i)=>
 let benRig;const benArac=new Arac,tasM=new THREE.Mesh(gKir,mGen);tasM.castShadow=true;tasM.visible=false;sahne.add(benArac.g,tasM);
 let adimF=0,bisA=null,golA=null;const v1=V3(),v2=V3(),v3=V3();
 function elCiz(dt,t,hiz){const fp=!K.uc&&G.mod!=='izle';kam.updateMatrixWorld();const s=elde();for(const k in esM){const m=esM[k],u=ucan[k];if(u){m.visible=true;m.position.copy(u.p);m.rotation.set(u.r||0,u.y||0,0);continue}m.visible=!!s[k]&&fp;if(!m.visible)continue;if(sur()&&!elAlet){const c=sepet();m.position.set(c.x,c.y+(k==='oksi'?.05:k==='canta'?-.04:-.06),c.z);m.rotation.set(k==='oksi'?Math.PI/2:0,G.a,0)}else if(G.ar&&k!=='paspas'&&!elAlet){const ua=AU[G.ar]+(k==='canta'?.45:-.1);m.position.set(G.x+Math.sin(G.a)*ua,G.ar==='sedye'?1.03:.98,G.z+Math.cos(G.a)*ua);m.rotation.set(0,G.a+(k==='ilac'?.6:0),0);if(k==='ilac')m.position.x+=.12;if(k==='oksi'){m.position.y=G.pt?.4:.98;m.rotation.set(Math.PI/2,0,-G.a)}}else{const q=TUTUS[k];v1.set(q[0],q[1]+Math.sin(adimF)*.012*Math.min(1,hiz),q[2]);m.position.copy(kam.localToWorld(v1));m.quaternion.copy(kam.quaternion);m.rotateX(q[3]);m.rotateY(q[4]);m.rotateZ(q[5])}}
- const yn=[-1,1];eller.forEach((e,i)=>{e.h.visible=fp&&basla;if(!fp)return;let h;if(e.ozel)h=v1.copy(e.ozel);else if(G.ar&&!G.cek){const bs=sur(),gf=G.ar==='golf',u=bs?.53:G.ar==='sedye'?.55:G.ar==='sandalye'?.52:.56,w=gf?.13:bs?.27:G.ar==='sedye'?.2:.22;if(gf){const c=.27-yn[i]*w;v1.set(G.x+Math.sin(G.a)*.34+Math.cos(G.a)*c,1.17,G.z+Math.cos(G.a)*.34-Math.sin(G.a)*c)}else v1.set(G.x+Math.sin(G.a)*u+Math.cos(G.a)*-yn[i]*w,gf?1.2:bs?1.14:G.ar==='sedye'?.98:1.02,G.z+Math.cos(G.a)*u-Math.sin(G.a)*-yn[i]*w);h=kam.worldToLocal(v1)}else if(G.ar)h=v1.set(yn[i]*.34,-.55,-.05);else{const k=i?(s.canta?'canta':s.ilac?'ilac':s.oksi?'oksi':elAlet):s.dosya?'dosya':elAlet==='paspas'?'paspas':0;if(k&&!ucan[k]){const q=TUTUS[k];h=v1.set(q[0]+(i?.02:-.06),q[1]+(k==='canta'?.25:k==='paspas'&&!i?.28:-.03),q[2]+.06)}else h=v1.set(yn[i]*.27,-.5+Math.sin(adimF+i*Math.PI)*.05*Math.min(1,hiz),-.42+Math.sin(adimF+i*Math.PI)*.1*Math.min(1,hiz))}
+ const yn=[-1,1];eller.forEach((e,i)=>{e.h.visible=fp&&basla;if(!fp)return;let h;if(e.ozel)h=v1.copy(e.ozel);else if(G.ar&&!G.cek){const bs=sur(),gf=G.ar==='golf',u=bs?.53:G.ar==='sedye'?.55:G.ar==='sandalye'?.52:.56,w=gf?.13:bs?.27:G.ar==='sedye'?.2:.22;if(gf){const c=.27-yn[i]*w;v1.set(G.x+Math.sin(G.a)*.34+Math.cos(G.a)*c,1.17,G.z+Math.cos(G.a)*.34-Math.sin(G.a)*c)}else v1.set(G.x+Math.sin(G.a)*u+Math.cos(G.a)*-yn[i]*w,gf?1.2:bs?1.14:G.ar==='sedye'?.98:1.02,G.z+Math.cos(G.a)*u-Math.sin(G.a)*-yn[i]*w);h=kam.worldToLocal(v1)}else if(G.ar)h=v1.set(yn[i]*.34,-.55,-.05);else{const k=i?(s.canta?'canta':s.ilac?'ilac':s.oksi?'oksi':elAlet):s.dosya?'dosya':elAlet==='paspas'?'paspas':0;if(k&&!ucan[k]){const q=TUTUS[k];h=v1.set(q[0]+(i?.02:-.06),q[1]+(k==='canta'?.25:k==='paspas'&&!i?.28:-.03),q[2]+.06)}else if(i&&kapIt>0&&!seq)h=v1.set(.13,-.17,-.64);else h=v1.set(yn[i]*.27,-.5+Math.sin(adimF+i*Math.PI)*.05*Math.min(1,hiz),-.42+Math.sin(adimF+i*Math.PI)*.1*Math.min(1,hiz))}
   e.c.lerp(h,Math.min(1,dt*12));v2.copy(e.c);kam.localToWorld(v2);e.h.position.copy(v2);v3.set(yn[i]*.3,-.62,.1);kam.localToWorld(v3);e.h.lookAt(v3)})}
 
 /* ---------- canlandırma yardımcıları ---------- */
 const yum=k=>k*k*(3-2*k);function*tw(d,f){let t=0;while(t<d){t+=yield;f&&f(yum(Math.min(1,t/d)))}}function*bekle(d){yield*tw(d)}
 const la=(a,b,k)=>a+aci(b-a)*k;
 function*yuru(x,z,y,p=0,d){const X=G.x,Z=G.z,Y=G.y,Pp=G.p,A=G.a,ar=G.ar&&!sur()&&!sabit,u=Math.hypot(x-X,z-Z);d=d||kis(u/2.1,.35,1.6);yield*tw(d,k=>{G.x=X+(x-X)*k;G.z=Z+(z-Z)*k;G.y=la(Y,y,k);G.p=Pp+(p-Pp)*k;if(ar)G.a=la(A,y+(G.cek?Math.PI:0),k);adimF+=u/d*.1})}
-let sabit=null,gizle={};const dW=(k,o)=>{const n=gorevli(o),y=n?n.y:0,X=n?n.x:o.cx,Z=n?n.z:o.zd;return V3(X+Math.sin(y)*.55+Math.cos(y)*-.22,1.2,Z+Math.cos(y)*.55-Math.sin(y)*-.22)};
+let sabit=null,gizle={};
+/* ---------- kapılar: ağırlığı olan kanat, hidrolik kapatıcı, kilit sesi ---------- */
+let kapIt=0,hisB=null;
+const yay=(a,v,h,k,c,m,dt)=>{dt=Math.min(dt,.035);return kis(v+((h-a)*k-v*c)*dt,-m,m)};
+const hisir=(sr,fr,g)=>{if(!K.ses||!AC_||g<.002)return;if(!hisB){hisB=AC_.createBuffer(1,AC_.sampleRate,AC_.sampleRate);const d=hisB.getChannelData(0);for(let i=0;i<d.length;i++)d[i]=Math.random()*2-1}const s=AC_.createBufferSource(),f=AC_.createBiquadFilter(),a=AC_.createGain(),t=AC_.currentTime;s.buffer=hisB;f.type='bandpass';f.frequency.value=fr;f.Q.value=.8;a.gain.setValueAtTime(.0001,t);a.gain.linearRampToValueAtTime(g,t+sr*.25);a.gain.exponentialRampToValueAtTime(.0001,t+sr);s.connect(f).connect(a).connect(AC_.destination);s.start(t);s.stop(t+sr)};
+const motor=(sr,g)=>{hisir(sr,420,g*1.1);bip(62,sr,'triangle',g*.5,96)},tok=g=>{bip(92,.11,'sine',g*1.3,52);hisir(.06,1500,g*.8)};
+function kapiAdim(q,ky,dt){const m=q.kt==='m',h=[0,0];
+ for(const p of ky){const dx=p[0]-q.cx,dz=p[1]-q.zd,x=dx*q.ca-dz*q.sa,z=dx*q.sa+dz*q.ca;if(Math.abs(x)>q.kw/2+(m?.25:.9)||z<-3.2||z>2.9)continue;
+  if(!m){if(z<1.9){h[0]=h[1]=1;break}continue}
+  /* kanat içeri açılır: içeriden çıkarken daha erken, yanında dururken kapalı */
+  if(p[3]){const v=G.vx*q.sa+G.vz*q.ca;if(z>1.15&&v>-.25&&!p[2]||z<-2.2&&v<.25)continue}else if(z<-2.4||z>1.5)continue;
+  if(p[2]){h[0]=h[1]=1;break}const i=x>0?1:0;h[i]=1;h[1-i]=Math.max(h[1-i],Math.abs(x)<.6?.72:0)}
+ const ac=h[0]||h[1]?1:0;q.kw8=ac?(m?.35:1.4):q.kw8-dt;const e=Math.max(q.ka[0],q.ka[1]);if(!ac&&q.kw8<=0&&e===0)return;
+ const u=Math.hypot(G.x-q.cx,G.z-q.zd),g=Math.max(0,.07*(1-u/10));let son=0;
+ for(const i of[0,1]){const a=q.ka[i];let t=ac?Math.max(h[i],q.kw8>0&&a>.5&&!m?1:0):q.kw8>0?a:0;
+  if(ac&&m&&!h[i])t=0;q.kv[i]=t>a?yay(a,q.kv[i],t,m?70:34,m?13:10,m?4.2:2.6,dt):m?yay(a,q.kv[i],t,a<.12?26:3.2,a<.12?7:3.4,a<.12?.8:.62,dt):yay(a,q.kv[i],t,7,4.6,.85,dt);
+  let y=a+q.kv[i]*dt;if(y>=1){y=1;q.kv[i]=0}if(y<=.002&&t<=.002){y=0;q.kv[i]=0}q.ka[i]=y;son=Math.max(son,y);
+  const k=q.kp[i].kol;if(k){k.rotation.z=t>a&&a<.3?.6*Math.min(1,(.3-a)*6):(k.rotation.z||0)*Math.max(0,1-dt*12)}}
+ if(e<.01&&son>=.01){if(m){bip(520,.03,'square',g*.25);hisir(.28,700,g*.7);bip(140,.14,'triangle',g*.6,90);if(u<2.9&&!G.ar)kapIt=.55}else motor(.75,g)}
+ if(e>.01&&son<=.01&&!ac){tok(g);if(m)setTimeout(()=>bip(640,.025,'square',g*.3),35)}
+ if(q.kl)for(const l of q.kl)l.material=ac||q.kw8>0?mLedY:mLedK;
+ kapiYer(q)}const dW=(k,o)=>{const n=gorevli(o),y=n?n.y:0,X=n?n.x:o.cx,Z=n?n.z:o.zd;return V3(X+Math.sin(y)*.55+Math.cos(y)*-.22,1.2,Z+Math.cos(y)*.55-Math.sin(y)*-.22)};
 const sepet=()=>V3(G.x+Math.sin(G.a)*.96,.92,G.z+Math.cos(G.a)*.96);
 const elYer=k=>{if(sur())return sepet();const q=TUTUS[k];return kam.localToWorld(V3(q[0],q[1],q[2]))};
 function*ucur(k,a,b,d=.55){const u=ucan[k]={p:a.clone(),r:.4,y:G.y};const s=V3(),e=V3();bip(700,.05,'triangle',.02);yield*tw(d,q=>{s.copy(typeof a==='function'?a():a);e.copy(typeof b==='function'?b():b);u.p.lerpVectors(s,e,q);u.p.y+=Math.sin(q*Math.PI)*.1})}
@@ -361,11 +382,11 @@ function kare(dt){T+=dt;prAdim(dt);const cok=P.size>0,dur=pano&&!cok&&G.mod!=='i
  const o=odaBul(G.f,G.x,G.z);if(G.f===1){const d=G.x<15||G.x>=DX1+1;if(d!==kare.d){kare.d=d;katIsik()}}
  yakinKur(G.x,G.z,1);
  // kapılar
- const ky=[[G.x,G.z],...(G.ar?[[G.x+Math.sin(G.a)*2,G.z+Math.cos(G.a)*2]]:[]),...rigler.filter(r=>r.a).map(r=>[r.a.x,r.a.z]),...[...P.values()].filter(p=>p.f===G.f).map(p=>[p.x,p.z])];
- for(const q of kat.od){if(!q.g||!q.g.visible)continue;if(q.kp){const kx=q.k1+q.kw/2,kz=(q.bant==='N'?15:q.bant==='S'?ZS:ZM)+.5;let y=0;for(const p of ky)if(Math.abs(p[0]-kx)<1.9&&Math.abs(p[1]-kz)<2){y=1;break}if(y&&q.ac<.05&&q===o)bip(260,.25,'sine',.012,420);q.ac+=(y-q.ac)*Math.min(1,dt*5);q.kp[0].position.x=kx-q.kw/4-q.ac*q.kw/2;q.kp[1].position.x=kx+q.kw/4+q.ac*q.kw/2}
-  if(q.ak){q.aac+=((q.acik?1:0)-q.aac)*Math.min(1,dt*3.5);q.ak.forEach((k,i)=>{const p=LP(q,(i?1:-1)*(.55+q.aac*1.02),2.9);k.position.set(p[0],0,p[1]);k.scale.x=1-q.aac*.0})}
+ const ky=[[G.x,G.z,G.ar?1:0,1],...(G.ar?[[G.x+Math.sin(G.a)*2,G.z+Math.cos(G.a)*2,1,1],[G.x-Math.sin(G.a)*.9,G.z-Math.cos(G.a)*.9,1,1]]:[]),...rigler.filter(r=>r.a).flatMap(r=>r.a.ar?[[r.a.x,r.a.z,1,0],[r.a.x+Math.sin(r.a.y)*2,r.a.z+Math.cos(r.a.y)*2,1,0]]:[[r.a.x,r.a.z,0,0]]),...[...P.values()].filter(p=>p.f===G.f).map(p=>[p.x,p.z,p.ar?1:0,0])];kapIt=Math.max(0,kapIt-dt);
+ for(const q of kat.od){if(!q.g||!q.g.visible)continue;if(q.kp)kapiAdim(q,ky,dt);
+  if(q.ak){{const e=q.aac;q.av=yay(q.aac,q.av||0,q.acik?1:0,9,6,1.05,dt);q.aac=kis(q.aac+q.av*dt,0,1);if(q===o){if(e<.02&&q.aac>=.02)motor(.9,.05);if(e>.03&&q.aac<=.03&&q.av<0)tok(.05)}}q.ak.forEach((k,i)=>{const p=LP(q,(i?1:-1)*(.55+q.aac*1.02),2.9);k.position.set(p[0],0,p[1]);k.scale.x=1-q.aac*.0})}
   if(q.hm){const h=gizle.yat&&q===o?null:hastaOf(q.id),k=h?h[2]:'';if(k!==q.hk){q.hk=k;q.hm.visible=!!h;if(h)giydir(q.hm,yatanG(h))}if(h){q.hm.scale.y=1+Math.sin(T*1.5+q.cx)*.012;const d=hDurum(h,q.tip);q.hy.visible=d>0;if(d)q.hy.geometry=gYuz[d-1]}}}
- for(const k of gecKapi){let y=0;for(const p of ky)if(Math.abs(p[0]-k.x)<3.4&&Math.abs(p[1]-k.cz)<k.kay+1){y=1;break}k.ac+=(y-k.ac)*Math.min(1,dt*4);k.q.position.z=k.z+k.y*k.ac*k.kay}
+ for(const k of gecKapi){let y=0;for(const p of ky)if(Math.abs(p[0]-k.x)<3.4&&Math.abs(p[1]-k.cz)<k.kay+1){y=1;break}k.t=y?1.3:k.t-dt;y=y||k.t>0?1:0;const e=k.ac,u=Math.hypot(G.x-k.x,G.z-k.cz),g=Math.max(0,.06*(1-u/14));k.v=yay(k.ac,k.v,y,y?22:5,y?8.5:4.2,y?1.9:.65,dt);k.ac=kis(k.ac+k.v*dt,0,1);if(g&&k.y<0){if(e<.02&&k.ac>=.02)motor(.8,g);if(e>.02&&k.ac<=.02&&k.v<0)tok(g)}k.q.position.z=k.z+k.y*k.ac*k.kay}
  gelenA.ciz(D.amb.d,D.amb.p,gizle.yat&&o===AMB?null:D.amb.d===3?null:D.amb.k,G.f===1,dt,T);gelenH.ciz(D.hel.d,D.hel.p,gizle.yat&&o===HEL?null:D.hel.d===3?null:D.hel.k,G.f===CT,dt,T);
  if(hum){const s=K.ses;hum.oda.gain.value+=(s*(G.f===CT?.02:.035)-hum.oda.gain.value)*.05;hum.tek.gain.value+=(s*(G.ar?Math.min(.05,hiz*.018):0)-hum.tek.gain.value)*.2;const h=G.f===CT&&D.hel.d?(D.hel.d===2?.12:.3)*(.55+.45*Math.sin(T*38)):0;hum.per.gain.value=s*h}if(G.f===1&&G.x<40&&(D.amb.d===1||D.amb.d===3)&&Math.floor(T*2)!==Math.floor((T-dt)*2))bip(Math.floor(T*2)%2?740:560,.48,'triangle',D.amb.d===1?.045:.025);
  if(o&&(o.tip==='ybu'||o.tip==='kir'||o.tip==='amel')&&Math.floor(T*1.15)!==Math.floor((T-dt)*1.15))bip(960,.05,'sine',.014);
