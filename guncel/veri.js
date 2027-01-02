@@ -86,7 +86,7 @@ const MESLEK=[
  {ad:'Taşıma personeli',k:'#1f8a86',alt:'#123a3d',is:'Sedyeyle hasta, elde ilaç, üç tekerlekli bisikletle kan ve numune taşırsın.'},
  {ad:'Hemşire',k:'#4b78c2',alt:'#2a477a',is:'Vital ölçer, ilaç uygular, hasta çağrılarına koşarsın.'},
  {ad:'Doktor',k:'#f4f5f2',alt:'#39464f',is:'Muayene eder, tetkik ister, yatış ve taburcu kararı verirsin.'},
- {ad:'Temizlik personeli',k:'#8c5aa0',alt:'#3e2c49',is:'Koridor ve odaları temizler, malzeme ikmali yaparsın.'},
+ {ad:'Oda destek personeli',k:'#8c5aa0',alt:'#3e2c49',is:'Kirli sedyeleri temizler, çarşaf serer, koridor ve odaları paspaslarsın.'},
  {ad:'Güvenlik personeli',k:'#26303b',alt:'#1a2027',is:'Devriye gezer, olaylara sakin biçimde müdahale edersin.'},
  {ad:'Yönlendirme personeli',k:'#b5473c',alt:'#33272a',is:'Golf arabasıyla hasta ve yakınlarını bölümlere taşır, kayıt yapar, yol gösterirsin.'},
  {ad:'İdari personel',k:'#c9b48a',alt:'#3b3a3c',is:'Evrak dolaştırır, nöbet çizelgesi ve talepleri denetlersin.'},
