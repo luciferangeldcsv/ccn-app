@@ -11,7 +11,7 @@ bitir=function(t,ek){const b=B[t.id]||{kal:80},kal=kis(b.kal,0,100),zam=t.s>0;bi
  else if(t.tip==='nak'){const h=ODA[t.r[1]].tip,ol=h==='kayit'?.8:h==='servis'||h==='ybu'?.5:h==='morg'?0:.22;if(Math.random()<ol*(zam?1:.4)*(kal>50?1:.4))p=bahsis(kal);if(h==='kayit')kim='Taburcu olan hasta'}
  else if(['don','amb','hel','yol'].includes(t.tip)){if(Math.random()<.18*(kal>50?1:.3))p=bahsis(kal);if(t.tip==='yol')kim='Yolcular'}
  if(p)setTimeout(()=>{K.para+=p;SH.bah+=p;G.ist.bah=(G.ist.bah||0)+p;kaydet();bip(1318,.08,'triangle',.06);setTimeout(()=>bip(1760,.16,'triangle',.06),90);msj(kim+' '+tl(p)+' bahşiş verdi','iyi');gunluk('Bahşiş: '+tl(p)+', '+kim)},2000)};
-{const r0=CIZ.rapor;CIZ.rapor=p=>r0(p).replace('<p>',`<p>Bu vardiyada bahşiş: <b>${tl(G.ist.bah||0)}</b>. Cebindeki para: <b>${tl(K.para)}</b>.</p><p>`).replace('<button data-a="p:cik">',dug('p:sehir','Şehre çık','Ev, market, eğlence')+'<button data-a="p:cik">')}
+{const r0=CIZ.rapor;CIZ.rapor=p=>r0(p).replace('<p>',`<p>Bu vardiyada bahşiş: <b>${tl(G.ist.bah||0)}</b>. Cebindeki para: <b>${tl(K.para)}</b>.</p><p>`)}
 
 /* ---------- protokol ziyareti: vali ya da cumhurbaşkanı, korumalarıyla ---------- */
 const VIPIS=['Protokol refakati','Heyeti Ana Giriş’teki danışmada karşıla, ziyaret edeceği odaya kadar eşlik et. Korumalar peşinden gelir.',[['kayit','vipAl','','Heyeti karşıla'],['servis','vipVer','','Ziyaret odasına kadar eşlik et']],1];
@@ -76,8 +76,8 @@ function sehirIs(a){const p=pano,[k,v]=a.split(':');let m='';const yok='Paran ye
  else if(k==='ar'){const a=ARABA[+v];if(SH.araba>=+v)m='Daha iyisi zaten sende.';else if(!ode(a[1]))m=yok;else{SH.araba=+v;moral(15);m='Anahtar senin. Hayırlı olsun!'}}
  p.m=m;kaydet()}
 ISLEM.sh=a=>{sehirIs(a);pciz()};
-{const cm2=CIZ.menu;CIZ.menu=p=>cm2(p).replace(/(<button data-a="ay:ef")/,dug('p:sehir','Şehir','Ev, market, eğlence. Cebinde '+tl(K.para))+'$1');
- const yp1=yapilabilir;yapilabilir=function(){const r=yp1();if(r||seq||pano||G.ar||G.pt||G.f!==1||G.x<DX1+8.6)return r;return{s:'Şehre çık',f(){ac({n:'sehir'})}}};
+{const cm2=CIZ.menu;CIZ.menu=p=>cm2(p);
+ const yp1=yapilabilir;yapilabilir=function(){const r=yp1();return r};
  const mb0=mesaiBas;mesaiBas=function(){mb0();if(SH.sarhos>40){G.en=55;msj('Akşamdan kalmasın, enerjin düşük başladı','kotu')}vipT=rnd(140,260)}}
 function sehirAdim(dt){if(!basla||!kat)return;if(G.mod==='personel'&&G.kart&&host()&&!(G.mola>0)&&(vipT-=dt)<0){vipT=rnd(460,760);vipBasla()}
  if(vip&&vip.d){const t=D.isler.find(q=>q.id===vip.t);if(vip.d===3){if((vip.bt-=dt)<0)vipBit()}else if(!t||t.kim&&t.kim!==ben)vipBit()}}
@@ -118,13 +118,13 @@ const harita=()=>`<div style="position:relative;height:250px;border-radius:14px;
   if(k==='suc'){const[ol,mn,mx,ceza,gun,ar,ad]=SUC[v],sans=kis(ol-SH.aranma*.06+SH.araba*.04,.05,.9);saatGec(v==='banka'?40:15);if(Math.random()<sans){const kz=Math.round(rnd(mn,mx)/50)*50;K.para+=kz;SH.aranma=Math.min(5,SH.aranma+ar);moral(6);bip(1318,.1,'triangle',.06);p.m=ad+' Kazancın '+tl(kz)+'.'+(ar?' Polis peşinde, aranma seviyen arttı.':'')}else p.m=yakalan(ceza,gun,v==='banka'?'Alarm çaldı, polis kapıda yakaladı.':v==='kuyum'?'Tezgâhtar butona bastı, yakalandın.':'Yakalandın.');kaydet();return}
   if(k==='uyu'&&SH.aranma>=3&&Math.random()<.4){p.m=yakalan(15000,1,'Gece polis evi bastı.');kaydet();return}
   s0(a);if(k==='uyu'&&SH.aranma)SH.aranma--;kaydet()};
- const vb0=vardiyaBit;vardiyaBit=function(){vb0();G.disari=1};
+ const vb0=vardiyaBit;vardiyaBit=function(){vb0();G.disari=0};
  const cm3=CIZ.menu;CIZ.menu=p=>{let s=cm3(p);if(G.mod==='personel'&&G.disari&&!G.kart)s=s.replace(/(<button data-a="p:sehir")/,dug('mbasla','Mesaiye başla',mesaide()?'Mesai saatin':'Mesai saatin değil, yine de başlatabilirsin')+'$1');return s};
  ISLEM.mbasla=()=>{G.disari=0;kapat()};ISLEM.ise=()=>{sehirIs('ise')};ISLEM.bekle=()=>{sehirIs('bekle');pciz()}}
 /* oyun açılınca: evdesin, mesaine az kaldı */
 let evOn=false;
 function evBasla(){G.disari=1;if(host())iste('saat',{v:-50});katIsik();ac({n:'sehir',y:'ana',m:'Günaydın. Evdesin.'})}
-{const sa0=sehirAdim;sehirAdim=function(dt){sa0(dt);if(!basla){evOn=false;return}if(!evOn){evOn=true;if(G.mod==='personel'&&!navigator.webdriver&&!pano&&!seq)evBasla()}}}
+{const sa0=sehirAdim;sehirAdim=function(dt){sa0(dt);if(!basla){evOn=false;return}if(!evOn){evOn=true;/* şehir kaldırıldı: oyun doğrudan hastanede başlar */}}}
 
 /* ---------- canlı şehir haritası: sokaklar, insanlar, araçlar, hayvanlar ---------- */
 const HW=1600,HH=1120,HX=[200,400,600,800,1000,1200,1400],HY=[180,370,560,750,940],ANAX=[200,600,1000,1400],ANAY=[180,560,940];
@@ -185,3 +185,5 @@ const EZS=['Ahh! Bacağım!','Üstümden geçtin be!','İmdat! Ezdi beni!','Aya�
 function ez(a,nx,nz){if(a.dus>0)return;a.dus=5;a.kon=5;a.yol=null;a.hz=0;a.zp='';a.soz=sec(EZS);a.st=3.6;const c=a.vp?5000:a.mes===2?2000:1000;K.para-=c;G.ist.carp++;G.ist.sik=(G.ist.sik||0)+1;G.hasar=Math.min(100,(G.hasar||0)+6);G.vx*=.45;G.vz*=.45;sars=.35;carpB=.8;bip(80,.28,'triangle',.2,40);hisir(.2,700,.3);prAt(8,a.x,.5,a.z,{sac:.25,sure:.4,hiz:1,vy:.6,renk:[.8,.78,.7,.7],boy:.04});
  if(a.mes===2&&!a.vp||a.vp)anons(a.vp?'Güvenlik ekibi acil olay yerine.':'Beyaz kod. Güvenlik ekibi olay yerine.');msj(`${a.ad} adlı kişiyi ezdin! Tutanak tutuldu, ${tl(c)} ceza kesildi`,'kotu');gunluk('Kaza: '+a.ad+' ezildi. Ceza '+tl(c));kaydet()}
 if(typeof AR==='object'&&!AR.ayakta)AR.ayakta='Üç tekerli';
+/* şehir kapalı: oyun yalnızca hastane içinde */
+SH.sarhos=0;G.disari=0;
