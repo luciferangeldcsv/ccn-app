@@ -138,7 +138,7 @@ ISLEM.yanina=k=>{const p=P.get(k);if(!p)return pciz();G.izO=k;kapat();yaninaT=0;
 let yaninaT=0;function yaninaAdim(dt){if(!G.izO)return;const p=P.get(G.izO);if(!p||benim().length||p.f===G.f&&Math.hypot(p.x-G.x,p.z-G.z)<3){if(G.nav&&G.nav.oy)G.nav=null;G.izO=null;return}if((yaninaT-=dt)<0){yaninaT=1.5;G.nav={px:p.hx,pz:p.hz,f:p.f,ad:p.ad,cx:p.hx,kor:p.hz<ZO?'A':'B',oy:1};rotaT=0}}
 
 /* ---------- her kare ---------- */
-function canliAdim(dt,hiz){if(!basla||!kat)return;suAdim(dt,hiz);yagmurAdim(dt);bakimCiz();botTalep(dt);yaninaAdim(dt);benArac.g.visible=benArac.g.visible&&!gizle.sedye;
+function canliAdim(dt,hiz){if(!basla||!kat)return;hizAdim(dt,hiz);suAdim(dt,hiz);yagmurAdim(dt);bakimCiz();botTalep(dt);yaninaAdim(dt);benArac.g.visible=benArac.g.visible&&!gizle.sedye;
  for(const a of halk)if(a.silN&&!a.yol&&a.f===G.f){a.silN=0;suEkle(a.f,a.x+Math.sin(a.y)*.8,a.z+Math.cos(a.y)*.8,.8,55,1)}
  if(G.sine&&K.gk!==undefined){const s=G.sine,k=yum(Math.min(1,s.k));v1.set(s.x,s.y,s.z);kam.position.lerp(v1,Math.max(.02,k));kam.lookAt(s.bx,s.by,s.bz)}}
 /* elde içecek kutusu: kemiğe takılı */
@@ -184,3 +184,42 @@ cizKare=function(){if(K.gk<1||!efAcik()||!efKur())return ciz0();const u=PP.u,e=k
 
 const cm0=CIZ.menu;CIZ.menu=p=>cm0(p).replace(/(<button data-a="ay:ses")/,dug('ay:ef','Yansıma ve parlama','Zemin yansıması ve ışık parlaması. Bozuk görünürse kapat',efAcik()?'Açık':'Kapalı')+'$1');
 const ay0=ISLEM.ay;ISLEM.ay=k=>{if(k==='ef'){K.ef=efAcik()?0:1;kaydet();ayarla();return pciz()}ay0(k)};
+
+/* ---------- akıcılık ---------- */
+const kamY=new THREE.Vector3(0,0,1);let fov0=0,fovK=0;
+function rigGor(r,a,dt){const m=r.r.m;if(!m)return dt;const cx=a.x-kam.position.x,cz=a.z-kam.position.z,cd=Math.hypot(cx,cz),v=cd<3||!!AY.o||(cx*kamY.x+cz*kamY.z)>cd*.3;m.visible=v;m.castShadow=cd<9;if(!v){r.r.ilk=1;r.bk=0;return 0}if(cd>13){r.bk=(r.bk||0)+dt;r.sy=(r.sy|0)+1;if(r.sy&1)return 0;const d=r.bk;r.bk=0;return d}r.bk=0;return dt}
+/* kapısı kapalı, uzaktaki odanın içi çizilmez */
+function icGor(q,o){if(q===o||q.u<6)return true;if(q.kp)return(q.ka[0]>.01||q.ka[1]>.01)&&q.u<26||q.kt==='c'&&q.u<20;if(q.ak)return q.aac>.01;return q.u<20}
+function hizAdim(dt,hiz){if(!hizAdim.b&&benRig&&G.mod!=='izle'){hizAdim.b=1;try{giyOzel(benRig,G.mod==='personel'?K.mes:8,K.gor=gorTemiz(K.gor))}catch(e){}}kam.getWorldDirection(kamY);kamY.y=0;if(kamY.lengthSq()<1e-4)kamY.set(Math.sin(G.y),0,Math.cos(G.y));else kamY.normalize();aynaSec();
+ /* koşarken görüş açısı hafif genişler */
+ fovK+=((G.ks&&hiz>4.4?1:0)-fovK)*Math.min(1,dt*4);{const hd=(kam.fv||kam.fov)+fovK*7;if(Math.abs(kam.fov-hd)>.02){kam.fov=hd;kam.updateProjectionMatrix()}}
+ if(gir.kos&&G.en<=1.5&&!sur()){gir.kos=0;$('kos').classList.remove('on');msj('Nefesin tükendi. Biraz yürü, enerjin dolsun')}}
+/* dokunmatik: bir parmak yürütürken öbür parmakla basılan düğme de çalışsın */
+{const SEC='#kos,#zil,#isl,#cekit,#oto';let sonD=0,sonE=null;
+ addEventListener('pointerdown',e=>{if(e.pointerType!=='touch'||!basla)return;const b=e.target.closest&&e.target.closest(SEC);if(!b||b.hidden)return;e.preventDefault();sonD=performance.now();sonE=b;b.click()},true);
+ addEventListener('click',e=>{if(e.isTrusted&&sonE&&e.target.closest&&e.target.closest(SEC)===sonE&&performance.now()-sonD<900){e.stopImmediatePropagation();e.preventDefault()}},true)}
+
+/* ---------- asansör aynası: sahne aynanın arkasındaki sanal kameradan bir kez daha çizilir ---------- */
+const AY={o:null,rt:null,m:null,kam:new THREE.PerspectiveCamera(),tm:new THREE.Matrix4()},ayV=[...Array(6)].map(()=>new THREE.Vector3()),ayR=new THREE.Matrix4(),ayP=new THREE.Plane(),ayC=new THREE.Vector4(),ayQ=new THREE.Vector4();
+function aynaKur(){const n=[384,512,768][K.gk]||512;AY.rt=new THREE.WebGLRenderTarget(n,Math.round(n*1.46/1.9),{minFilter:THREE.LinearFilter,magFilter:THREE.LinearFilter,encoding:THREE.sRGBEncoding});
+ AY.m=new THREE.ShaderMaterial({uniforms:{t:{value:AY.rt.texture},tm:{value:AY.tm}},vertexShader:'uniform mat4 tm;varying vec4 u;varying vec2 k;void main(){k=uv;u=tm*vec4(position,1.);gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}',fragmentShader:'uniform sampler2D t;varying vec4 u;varying vec2 k;void main(){vec3 c=texture2DProj(t,u).rgb;vec2 e=smoothstep(vec2(0.),vec2(.012,.016),k)*smoothstep(vec2(0.),vec2(.012,.016),1.-k);gl_FragColor=vec4((c*vec3(.93,.96,.96)+.012)*mix(.72,1.,e.x*e.y),1.);}'})}
+function aynaSec(){if(!kat)return;const o=odaBul(G.f,G.x,G.z);let e=o&&o.tip==='asa'&&o.g&&o.ay?o:null;if(!e)for(const q of kat.od)if(q.tip==='asa'&&q.g&&q.g.visible&&q.ay&&q.aac>.05&&q.u<9){e=q;break}
+ if(e!==AY.o){if(AY.o&&AY.o.ay)AY.o.ay.material=mAynaB;AY.o=e;if(e){if(!AY.rt)aynaKur();e.ay.material=AY.m}}}
+function aynaCiz(){const o=AY.o;if(!o||!o.ay||!o.g||!o.ay.parent)return;const m=o.ay,c=kam,[rp,cp,nr,vw,lp,tg]=ayV,v=AY.kam;sahne.updateMatrixWorld();rp.setFromMatrixPosition(m.matrixWorld);cp.setFromMatrixPosition(c.matrixWorld);ayR.extractRotation(m.matrixWorld);nr.set(0,0,1).applyMatrix4(ayR);vw.subVectors(rp,cp);if(vw.dot(nr)>0)return;vw.reflect(nr).negate().add(rp);ayR.extractRotation(c.matrixWorld);lp.set(0,0,-1).applyMatrix4(ayR).add(cp);tg.subVectors(rp,lp).reflect(nr).negate().add(rp);
+ v.position.copy(vw);v.up.set(0,1,0).applyMatrix4(ayR).reflect(nr);v.lookAt(tg);v.near=c.near;v.far=c.far;v.updateMatrixWorld();v.projectionMatrix.copy(c.projectionMatrix);
+ AY.tm.set(.5,0,0,.5,0,.5,0,.5,0,0,.5,.5,0,0,0,1).multiply(v.projectionMatrix).multiply(v.matrixWorldInverse).multiply(m.matrixWorld);
+ /* aynanın arkasındaki duvar görüntüye girmesin: yakın düzlem ayna yüzeyine yatırılır */
+ ayP.setFromNormalAndCoplanarPoint(nr,rp).applyMatrix4(v.matrixWorldInverse);ayC.set(ayP.normal.x,ayP.normal.y,ayP.normal.z,ayP.constant);const pe=v.projectionMatrix.elements;ayQ.set((Math.sign(ayC.x)+pe[8])/pe[0],(Math.sign(ayC.y)+pe[9])/pe[5],-1,(1+pe[10])/pe[14]);ayC.multiplyScalar(2/ayC.dot(ayQ));pe[2]=ayC.x;pe[6]=ayC.y;pe[10]=ayC.z+1-.003;pe[14]=ayC.w;
+ const bv=benRig.g.visible,eg=eller.map(e=>e.h.visible),es=[];benRig.g.visible=G.mod!=='izle';eller.forEach(e=>e.h.visible=false);for(const k in esM)if(esM[k].visible){es.push(esM[k]);esM[k].visible=false}m.visible=false;
+ cizer.setRenderTarget(AY.rt);cizer.render(sahne,v);cizer.setRenderTarget(null);
+ m.visible=true;benRig.g.visible=bv;eller.forEach((e,i)=>e.h.visible=eg[i]);es.forEach(q=>q.visible=true)}
+let kareN=0;const ciz1=cizKare;
+cizKare=function(){kareN++;cizer.shadowMap.autoUpdate=false;cizer.shadowMap.needsUpdate=K.gk>1||!!AY.o||(kareN&1)===0;aynaCiz();ciz1()};
+/* asansör: kabine girilir, kapı kapanır, yolculuk aynanın karşısında geçer */
+asansorGit=function*(f){const o=odaBul(G.f,G.x,G.z),b=o.b,zi=G.ar?3.35:4.3;o.acik=1;bip(880,.2);yield*bekle(.9);const p=LP(o,0,zi);if(G.cek){G.cek=0;G.y=G.a}const d=LP(o,0,G.ar?1.5:2);yield*yuru(d[0],d[1],o.a,0);yield*yuru(p[0],p[1],o.a,-.04,1.3);o.acik=0;yield*bekle(1.2);
+ const e=$('asa'),n=Math.abs(f-G.f),f0=G.f,y=Math.sign(f-f0),P0=G.p;e.classList.add('kab');e.hidden=false;e.style.opacity=1;
+ for(let i=0;i<=n;i++){e.querySelector('b').textContent=KK[f0+i*y];e.querySelector('span').textContent=(i<n?(y>0?'▲ ':'▼ '):'')+KAT[f0+i*y];if(i<n){motor(.9,.05);yield*tw(unvan()>1?.55:.85,k=>{G.p=P0+Math.sin(k*38)*.0022})}}
+ katDegis(f);const q=asansor(f,b),r=LP(q,0,zi);G.x=r[0];G.z=r[1];G.y=G.a=q.a;G.p=P0;yakinKur(G.x,G.z,8);q.acik=0;q.aac=0;aynaSec();bip(300+n*40,.3,'sine',.02);yield*bekle(.5);melodi(1046,784);
+ if(G.ar){e.classList.remove('kab');e.style.opacity=0;yield*tw(.25,k=>e.style.opacity=k);const r2=LP(q,0,5.45);G.x=r2[0];G.z=r2[1];G.y=G.a=q.a+Math.PI;q.acik=1;yield*tw(.3,k=>e.style.opacity=1-k)}
+ else{e.hidden=true;yield*tw(.8,k=>{G.y=q.a+Math.PI*k});q.acik=1}
+ e.hidden=true;e.classList.remove('kab');e.style.opacity=0;yield*bekle(.6);const s=LP(q,0,G.ar?3.6:1.8);yield*yuru(s[0],s[1],q.a+Math.PI,0,1.1);setTimeout(()=>q.acik=0,3500);msj(KAT[f])};
