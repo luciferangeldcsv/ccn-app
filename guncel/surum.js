@@ -1,1 +1,1 @@
-window.SURUM=51;window.NOTLAR=["Işık gerçekçileşti: lambaların altı aydınlık, araları ve duvar dipleri loş", "Genel parlaklık azaltıldı, görüntü artık bembeyaz patlamıyor"];
+window.SURUM=52;window.NOTLAR=["Sağdaki bakış çubuğu kaldırıldı. Yerine dört büyük düğme geldi: Koş, Yol verin, Oto yürü, Çek", "Bakmak için ekranın boş yerini sürüklemen yeterli"];

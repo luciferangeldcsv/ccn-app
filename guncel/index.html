@@ -106,7 +106,7 @@ details li{margin:0 0 8px}details ul{padding-left:18px;margin:0}
 <h2>Ayarlar</h2><div class="sira" id="kay"></div>
 <p id="kariyer"></p>
 <details><summary>Nasıl oynanır</summary><ul>
-<li>Telefon: soldaki çubukla yürü, çubuğu sonuna kadar itince koşarsın. Sağdaki çubukla ya da ekranı sürükleyerek bak. Kırmızı düğme o an yapabileceğin işi yapar.</li>
+<li>Telefon: soldaki çubukla yürü, çubuğu sonuna kadar itince koşarsın. Ekranın boş yerini sürükleyerek bak. Kırmızı düğme o an yapabileceğin işi yapar.</li>
 <li>Bilgisayar: WASD yürür, fare bakar, E işlem, Shift koşar, Q sedyeyi iter ya da çeker, F yol ister, T talepler, M harita, C kamera.</li>
 <li>Hasta alma: künyeyi doğrula, freni kilitle, gerekeni tak, sonra düğmeye basarak adım adım çek.</li>
 <li>Süreler: nakil 40, numune 60, ilaç 120 dakika. Süre dolarsa talep şikayete düşer.</li>
@@ -203,6 +203,15 @@ details li{margin:0 0 8px}details ul{padding-left:18px;margin:0}
 @media(max-aspect-ratio:1/1){#sag #isl{right:14px;bottom:256px}#cekit{right:172px;bottom:182px}#mesaj{bottom:330px}}
 @media(max-height:520px){#mesaj{bottom:auto}}
 .sira button.on{background:var(--sari);color:var(--ink)}
+
+/* sağ altta çubuk yok: dört düğme düzgün bir kare, ekranı sürükleyerek bakılır */
+#joyR{display:none!important}
+#sag{width:200px;height:270px}
+#sag button{width:78px;height:78px;border-radius:24px;font-size:14px}
+#sag button::before{width:30px;height:30px}
+#kos{right:14px;bottom:14px}#zil{right:102px;bottom:14px}#oto{right:14px;bottom:102px}#cekit{right:102px;bottom:102px}
+#sag #isl{right:14px;bottom:192px;height:60px;min-width:166px}
+@media(max-aspect-ratio:1/1){#sag #isl{right:14px;bottom:192px}#cekit{right:102px;bottom:102px}#mesaj{bottom:270px}}
 </style><div id="cevir"><div><h2>Telefonu yan çevir</h2><p>Oyun yatay ekranda oynanır.</p><button class="ana" id="cevirB">Dikey devam et</button></div></div>
 <div id="perde" hidden><div id="pano" role="dialog" aria-modal="true"></div></div>
 </div>
