@@ -88,11 +88,11 @@ const TOKS=['Ne yapıyorsun sen!','Ayıp, ayıp! Şikayet edeceğim seni!','Hop,
 function*tokatla(a){const y=Math.atan2(a.x-G.x,a.z-G.z),u=Math.hypot(a.x-G.x,a.z-G.z);yield*yuru(a.x-Math.sin(y)*.85,a.z-Math.cos(y)*.85,y,-.02,kis(u/3,.25,.7));a.kon=4.5;a.yol=null;a.hz=0;a.y=y+Math.PI;
  const e=eller[1];e.ozel=V3(.42,-.1,-.45);bPoz='salla';yield*tw(.18,k=>e.ozel.set(.42+.12*k,-.1+.14*k,-.45+.1*k));yield*tw(.1,k=>e.ozel.set(.54-.8*k,.04-.05*k,-.35-.33*k));
  hisir(.1,2400,.25);bip(230,.09,'square',.1,90);sars=.22;prAt(6,a.x,1.55,a.z,{sac:.12,sure:.3,hiz:.8,vy:.4,renk:[1,.95,.8,.8],boy:.03});
- a.x+=Math.sin(y)*.22;a.z+=Math.cos(y)*.22;a.zp='egil';a.zt=.9;a.soz=sec(TOKS);a.st=3.4;yield*tw(.3,k=>e.ozel.set(-.26+.5*k,-.01-.2*k,-.68+.2*k));e.ozel=null;bPoz='';yield*bekle(.5);
- const c=a.vp?2000:500;K.para-=c;G.ist.sik=(G.ist.sik||0)+1;iste('sik');kaydet();msj(`${a.ad} seni şikayet etti. Anında ${tl(c)} ceza kesildi`,'kotu');gunluk('Şikayet: '+a.ad+'. Ceza '+tl(c));bip(180,.3,'square',.05,110);
+ a.x+=Math.sin(y)*.22;a.z+=Math.cos(y)*.22;a.zp='egil';a.zt=.9;a.soz=a.mes===2&&!a.vp?sec(['Ben bu hastanenin hekimiyim! Tutanak tutuyorum!','Hekime şiddet ha? Beyaz kod veriyorum!','Güvenlik! Beyaz kod!']):sec(TOKS);a.st=3.4;if(a.mes===2&&!a.vp)anons('Beyaz kod. Güvenlik ekibi olay yerine.');yield*tw(.3,k=>e.ozel.set(-.26+.5*k,-.01-.2*k,-.68+.2*k));e.ozel=null;bPoz='';yield*bekle(.5);
+ const c=a.vp?2000:a.mes===2?1000:500;K.para-=c;G.ist.sik=(G.ist.sik||0)+1;iste('sik');kaydet();msj(`${a.ad} seni şikayet etti. Anında ${tl(c)} ceza kesildi`,'kotu');gunluk('Şikayet: '+a.ad+'. Ceza '+tl(c));bip(180,.3,'square',.05,110);
  if(a.vp&&vip){for(const k of vip.uye.slice(1)){k.soz='Uzaklaş! Hemen!';k.st=3}}}
 ISLEM.tokat=()=>{const a=pano&&pano.k&&pano.k.x!==undefined?pano.k:yakinKisi();kapat();if(!a)return msj('Yakınında kimse yok');if(seq)return;if(G.ar||G.pt)return msj('Önce elindeki sedyeyi ya da arabayı bırak');seq=tokatla(a)};
-{const s1=CIZ.sesler;CIZ.sesler=p=>{const a=yakinKisi();return s1(p).replace('</div>',(a?dug('tokat','Tokat at: '+a.ad,'Şikayet edilirsin, '+(a.vp?'2.000':'500')+' ₺ ceza'):'')+'</div>')};
+{const s1=CIZ.sesler;CIZ.sesler=p=>{const a=yakinKisi();return s1(p).replace('</div>',(a?dug('tokat','Tokat at: '+a.ad,'Şikayet edilirsin, '+(a.vp?'2.000':a.mes===2?'1.000':'500')+' ₺ ceza'):'')+'</div>')};
  const k1=CIZ.konus;if(k1)CIZ.konus=p=>k1(p).replace(/(<button[^>]*data-a="kapat")/,dug('tokat','Tokat at','Şikayet edilirsin, 500 ₺ ceza')+'$1')}
 
 /* ---------- gün evde başlar; mesai dışında şehir serbest; harita; soygun ve hırsızlık ---------- */
@@ -179,3 +179,9 @@ function olayDene(p){if(!p||Math.random()>.3)return;const t=sec(['dolan','hirsiz
   else if(v==='sev'){moral(4);m='Biraz sevdin, için açıldı.'}else if(v==='mama'){if(ode(40)){moral(7);m='Mama aldın, afiyetle yedi.'}else m='Paran yetmedi.'}
   else m=o&&o.s.includes('sarhoş')&&Math.random()<.25?(moral(-3),'Sarhoş arkandan söylendi.'):'Yoluna devam ettin.';
   p.m=m;kaydet()}}
+
+/* ---------- ezme: golf arabası ya da bisikletle hızlı çarparsan kişi yere düşer, tutanak ve ceza ---------- */
+const EZS=['Ahh! Bacağım!','Üstümden geçtin be!','İmdat! Ezdi beni!','Ayağım! Ayağım!','Kör müsün, adam eziyorsun!'];
+function ez(a,nx,nz){if(a.dus>0)return;a.dus=5;a.kon=5;a.yol=null;a.hz=0;a.zp='';a.soz=sec(EZS);a.st=3.6;const c=a.vp?5000:a.mes===2?2000:1000;K.para-=c;G.ist.carp++;G.ist.sik=(G.ist.sik||0)+1;G.hasar=Math.min(100,(G.hasar||0)+6);G.vx*=.45;G.vz*=.45;sars=.35;carpB=.8;bip(80,.28,'triangle',.2,40);hisir(.2,700,.3);prAt(8,a.x,.5,a.z,{sac:.25,sure:.4,hiz:1,vy:.6,renk:[.8,.78,.7,.7],boy:.04});
+ if(a.mes===2&&!a.vp||a.vp)anons(a.vp?'Güvenlik ekibi acil olay yerine.':'Beyaz kod. Güvenlik ekibi olay yerine.');msj(`${a.ad} adlı kişiyi ezdin! Tutanak tutuldu, ${tl(c)} ceza kesildi`,'kotu');gunluk('Kaza: '+a.ad+' ezildi. Ceza '+tl(c));kaydet()}
+if(typeof AR==='object'&&!AR.ayakta)AR.ayakta='Üç tekerli';
