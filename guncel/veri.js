@@ -138,3 +138,8 @@ const KAN=['Eritrosit süspansiyonu','Taze donmuş plazma','Trombosit süspansiy
 
 /* koridor durağı: odanın önü */
 const durM=new Map(),durak=q=>{let d=durM.get(q.id);if(!d)durM.set(q.id,d=q.id==='ANA'?{px:DX1-7,pz:KZ.A,f:1,ad:'Ana Giriş durağı',cx:DX1-7,kor:'A'}:{px:q.cx,pz:KZ[q.kor],f:q.f,ad:q.ad+' önü',cx:q.cx,kor:q.kor});return d};
+
+/* çalışma alanları: personel yalnızca kendi alanının taleplerini görür */
+const ALAN=['Tüm hastane','Kırmızı Alan','Sarı Alan','Yeşil Alan','Yoğun Bakım','Servisler'],ALANA=['Her yerden talep gelir.','Yalnızca Kırmızı Alan’ın taleplerini görürsün. Öbür alanlara botlar bakar.','Yalnızca Sarı Alan’ın taleplerini görürsün. Öbür alanlara botlar bakar.','Yalnızca Yeşil Alan’ın taleplerini görürsün. Öbür alanlara botlar bakar.','Yalnızca yoğun bakımların taleplerini görürsün. Öbür alanlara botlar bakar.','Yalnızca kule servislerinin taleplerini görürsün. Öbür alanlara botlar bakar.'];
+const alanOda=o=>!o?0:o.alan==='k'?1:o.alan==='s'?2:o.alan==='y'?3:o.tip==='ybu'?4:o.tip==='servis'||o.tip==='dog'?5:0,alanVar=(t,al)=>t.r.some(id=>alanOda(ODA[id])===al);
+const KRK={MH1:'#1b8a8f',MH2:'#c8574f',MH3:'#2f6c9e',MH4:'#e08a2c',MH5:'#cf6a9b',MH6:'#7a5a94'};

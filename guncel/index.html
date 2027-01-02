@@ -102,11 +102,11 @@ details li{margin:0 0 8px}details ul{padding-left:18px;margin:0}
 <button id="duzB" type="button">Karakterini düzenle<small>Kadın ya da erkek, saç rengi, vücut yapısı</small></button>
 <h2>Oyun türü</h2>
 <div class="sira tek"><button data-m="personel">Personel<small>Meslek seç, vardiya tut</small></button><button data-m="serbest">Serbest dolaşım<small>Görevsiz gez, konuş</small></button><button data-m="izle">Yaşayan hastane<small>İzle ve yönet</small></button></div>
-<div id="pers"><h2>Meslek</h2><div id="mes"></div><p id="mesA"></p><h2>Vardiya</h2><div class="sira" id="vard"></div></div>
+<div id="pers"><h2>Meslek</h2><div id="mes"></div><p id="mesA"></p><h2 id="alanB">Çalışma alanı</h2><div class="sira" id="alanS"></div><p id="alanA"></p><h2>Vardiya</h2><div class="sira" id="vard"></div></div>
 <h2>Ayarlar</h2><div class="sira" id="kay"></div>
 <p id="kariyer"></p>
 <details><summary>Nasıl oynanır</summary><ul>
-<li>Telefon: sol yarıda parmağını sürükleyip yürü, sağ yarıda sürükleyip bak. Kırmızı düğme o an yapabileceğin işi yapar.</li>
+<li>Telefon: soldaki çubukla yürü, çubuğu sonuna kadar itince koşarsın. Sağdaki çubukla ya da ekranı sürükleyerek bak. Kırmızı düğme o an yapabileceğin işi yapar.</li>
 <li>Bilgisayar: WASD yürür, fare bakar, E işlem, Shift koşar, Q sedyeyi iter ya da çeker, F yol ister, T talepler, M harita, C kamera.</li>
 <li>Hasta alma: künyeyi doğrula, freni kilitle, gerekeni tak, sonra düğmeye basarak adım adım çek.</li>
 <li>Süreler: nakil 40, numune 60, ilaç 120 dakika. Süre dolarsa talep şikayete düşer.</li>
@@ -167,7 +167,7 @@ details li{margin:0 0 8px}details ul{padding-left:18px;margin:0}
 <div id="ust"><div id="sol"><div class="sat"><div><b id="saat">10:00</b><small id="gun"></small></div><div><b id="puan">0</b><small>puan</small></div><button id="kuc">Küçült</button><button id="bMsj">Mesaj<i id="msjN" hidden></i></button><button id="bMenu">Menü</button></div><button id="kart"></button><div id="hasta" hidden></div></div><canvas id="mini" width="208" height="208" role="button" aria-label="Haritayı aç"></canvas></div>
 <div id="enerji">Enerji<div class="bar"><i></i></div></div>
 <div id="mesaj" aria-live="polite"></div>
-<div id="joy" hidden><i></i></div>
+<div id="joy"><b>YÜRÜ</b><i></i></div><div id="joyR"><b>BAK</b><i></i></div>
 <div id="sag"><button id="oto">Oto yürü</button><button id="cekit" hidden>Çek</button><button id="zil">Yol verin</button><button id="kos">Koş</button><button id="isl" hidden></button></div>
 <div id="izB" hidden><button id="onc">Önceki kişi</button><button id="sonr">Sonraki kişi</button></div>
 <div id="sure" hidden><p></p><div class="bar"><i></i></div></div>
@@ -180,6 +180,29 @@ details li{margin:0 0 8px}details ul{padding-left:18px;margin:0}
 #kuc{margin-left:auto;font-size:14px}.sat #bMsj{margin-left:0}
 @media (orientation:landscape) and (max-height:520px){#sure{bottom:12px;padding:8px 14px}#cekme{bottom:12px}}
 @media (orientation:landscape) and (max-height:520px){#ust,#sag,#enerji,#mesaj{zoom:.8}#kart{max-width:44vw}#mesaj{top:8px;bottom:auto;left:46vw;right:108px}#mesaj div{font-size:14px;padding:5px 10px}#pano{max-height:92vh;overflow-y:auto}}
+
+/* kontroller: iki çubuk, simgeli düğmeler */
+#joy,#joyR{position:absolute;width:124px;height:124px;margin:-62px;border-radius:50%;pointer-events:none;left:92px;top:calc(100% - 96px);background:radial-gradient(circle,#0f454822 0 56%,#0f454855 57% 100%);border:2px solid #ffffffc0;box-shadow:0 2px 10px #0006,inset 0 0 0 10px #ffffff12}
+#joyR{left:calc(100% - 92px)}
+#joy i,#joyR i{position:absolute;left:50%;top:50%;width:56px;height:56px;margin:-28px;border-radius:50%;background:radial-gradient(circle at 35% 30%,#fff,#d7e3da);box-shadow:0 3px 8px #0007;border:2px solid #0f4548}
+#joy b,#joyR b{position:absolute;left:50%;top:-24px;transform:translateX(-50%);font-size:12px;font-weight:700;letter-spacing:.04em;color:#fff;background:#0f4548d9;border-radius:9px;padding:2px 9px;white-space:nowrap}
+#joy.kos{border-color:var(--sari);box-shadow:0 0 0 5px #eeb21c80,0 2px 10px #0006}#joy.kos i{background:radial-gradient(circle at 35% 30%,#fff3c4,#eeb21c)}#joy.kos b{background:var(--sari);color:var(--ink)}
+@media(hover:hover) and (pointer:fine){#joy,#joyR{display:none}}
+#sag{position:absolute;right:0;bottom:0;width:340px;height:260px;display:block;pointer-events:none}
+#sag button{position:absolute;pointer-events:auto;width:66px;height:66px;border-radius:22px;padding:5px 2px 4px;font-size:13px;font-weight:700;line-height:1.05;color:#fff;background:linear-gradient(180deg,#24858a,#0f4548);border:2px solid #ffffffd0;box-shadow:0 4px 0 #082a2c,0 7px 12px #0006;display:grid;place-items:center;align-content:center;gap:3px}
+#sag button[hidden]{display:none}
+#sag button:active{transform:translateY(3px);box-shadow:0 1px 0 #082a2c,0 2px 6px #0006}
+#sag button.on{background:linear-gradient(180deg,#ffdc6e,#eeb21c);color:var(--ink);box-shadow:0 4px 0 #9a6f08,0 7px 12px #0006}
+#sag button::before{content:'';width:25px;height:25px;background:currentColor;-webkit-mask:var(--ik) center/contain no-repeat;mask:var(--ik) center/contain no-repeat}
+#kos{right:172px;bottom:22px;--ik:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2.4' stroke-linecap='round' stroke-linejoin='round'%3E%3Ccircle cx='15.5' cy='4.2' r='2.1' fill='black' stroke='none'/%3E%3Cpath d='M7 10.5l4.5-2.5 3.5 3 3.5 1M11.5 8l-1.3 5.2 3.3 3V21M10.5 13l-3 3.5H3.5'/%3E%3C/svg%3E")}#zil{right:172px;bottom:102px;--ik:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2.4' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M3 10v4h3.2l5.8 4V6L6.2 10H3z' fill='black'/%3E%3Cpath d='M16 9.2a4 4 0 010 5.6M18.6 6.6a7.8 7.8 0 010 10.8'/%3E%3C/svg%3E")}#oto{right:92px;bottom:174px;--ik:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2.4' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M12 3l7 17-7-4.2L5 20z' fill='black'/%3E%3C/svg%3E")}#cekit{right:250px;bottom:40px;--ik:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2.4' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M7.5 4v15M7.5 4l-3.4 3.4M7.5 4l3.4 3.4M16.5 20V5M16.5 20l-3.4-3.4M16.5 20l3.4-3.4'/%3E%3C/svg%3E")}
+#sag #isl{right:172px;bottom:182px;width:auto;min-width:124px;max-width:min(58vw,300px);height:58px;border-radius:29px;padding:0 24px;background:linear-gradient(180deg,#f06455,#c9281f);font-size:18px;border:2px solid #fff;box-shadow:0 4px 0 #7d1711,0 7px 14px #0007;order:0}
+#sag #isl::before{display:none}
+#enerji{left:190px;bottom:12px}
+#sag,#enerji{zoom:1!important}
+#mesaj{bottom:258px}
+@media(max-aspect-ratio:1/1){#sag #isl{right:14px;bottom:256px}#cekit{right:172px;bottom:182px}#mesaj{bottom:330px}}
+@media(max-height:520px){#mesaj{bottom:auto}}
+.sira button.on{background:var(--sari);color:var(--ink)}
 </style><div id="cevir"><div><h2>Telefonu yan çevir</h2><p>Oyun yatay ekranda oynanır.</p><button class="ana" id="cevirB">Dikey devam et</button></div></div>
 <div id="perde" hidden><div id="pano" role="dialog" aria-modal="true"></div></div>
 </div>

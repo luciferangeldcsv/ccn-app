@@ -99,8 +99,9 @@ const BOTAD=[['Kerem',0,0],['Seda',1,1],['Umut',0,0],['Gamze',3,1],['Barış',2,
 const BOTYER={0:'ekp',1:'servis',2:'pol',3:'ekp',4:'bekle',5:'kayit',6:'ofis'};
 function botKur(){BOTAD.forEach(([ad,m,k],i)=>{const o=enYakin(BOTYER[m],{f:1,cx:BX[i%NB]+20,kor:'A'}),a=kisiYap(m,o,0,-1);a.bot=i+1;a.ad=ad+' (bot)';a.kad=k;a.ort=-1;a.hiz=1.75;a.ar=null;a.h=null;const p=LP(o,rnd(-.6,.6),1.6);a.f=o.f;a.x=p[0];a.z=p[1];a.ick=-1;a.bt=rnd(1,7);botlar.push(a)})}
 const hk0=halkKur;halkKur=function(){hk0();if(!botlar.length)botKur()};
+const ister=t=>G.mod==='personel'&&G.kart&&K.mes===t.m&&benimAlan(t)||[...P.values()].some(p=>p.ms===t.m&&(!p.al||alanVar(t,p.al)));
 const fl0=m=>G.mod==='personel'&&G.kart&&K.mes===m||[...P.values()].some(p=>p.ms===m);
-function botSec_(a){const l=D.isler.filter(t=>t.m===a.mes&&!t.kim&&!(t.tip==='is'&&['ameliyat','cpr','entu'].some(c=>isTan(t)[2].some(q=>q[1]===c))));const ins=fl0(a.mes);let e=null,u=1e9;for(const t of l){const ac=t.tip==='amb'||t.tip==='hel';if(ins&&(t.s>t.top*(ac?.8:.86)||l.length<2&&t.s>t.top*.6))continue;const d=uzak(ODA[t.r[0]]||AMB,{f:a.f,cx:a.x,kor:a.z<ZO?'A':'B'})+(ac?-60:0)+t.o*12;if(d<u){u=d;e=t}}return e}
+function botSec_(a){const l=D.isler.filter(t=>t.m===a.mes&&!t.kim&&!(t.tip==='is'&&['ameliyat','cpr','entu'].some(c=>isTan(t)[2].some(q=>q[1]===c))));let e=null,u=1e9;for(const t of l){const ac=t.tip==='amb'||t.tip==='hel';if(ister(t)&&(t.s>t.top*(ac?.8:.86)||l.length<2&&t.s>t.top*.6))continue;const d=uzak(ODA[t.r[0]]||AMB,{f:a.f,cx:a.x,kor:a.z<ZO?'A':'B'})+(ac?-60:0)+t.o*12;if(d<u){u=d;e=t}}return e}
 const BSOZ={hastaAl:'Hastamızı götürüyorum, geçmiş olsun.',gorAl:'Çekim bitti, yatağınıza dönüyoruz.',ambAl:'Hastayı teslim aldım, yol açın.',helAl:'Hastayı teslim aldım, yol açın.',yatir:'Hastayı yatağa aldık.',kanAl:'Kan torbasını aldım.',kanVer:'Kan geldi, imzalar mısınız?',numAl:'Numuneyi aldım.',numVer:'Numuneler geldi.',ilacVer:'İlacınız geldi.',sedye:'Çarşaf serildi, sedye hazır.',paspas:'Burası ıslak, dikkat edin.',yolAl:'Buyurun, yavaş yavaş binin.',yolVer:'Geldik, geçmiş olsun.',exAl:'Başımız sağ olsun.'};
 function botBirak(a){const t=D.isler.find(q=>q.id===a.gi);if(t&&t.bo===a.bot){t.kim=null;delete t.bo}a.gi=0;a.gs=0;a.gd=0;a.h=null;a.ar=null;a.zp='';a.bk=0}
 /* true: bu karede yürüme koduna gerek yok */
@@ -109,7 +110,7 @@ function botAdim(a,dt){if(!host()){const q=D.bot&&D.bot[a.bot-1];a.gi=0;if(!q)re
  if(a.don){const q=a.don;a.don=null;yolla(a,q);return true}
  const t=a.gi&&D.isler.find(q=>q.id===a.gi);if(a.gi&&(!t||t.bo!==a.bot)){a.gi=0;a.gs=0;a.gd=0;a.h=null;a.ar=null;a.zp='';a.bk=0;a.bt=2;return true}
  if(!t){const e=botSec_(a);a.zp='';if(!e){a.bt=rnd(1,2.5);if(Math.random()<.12){const l=odalar.filter(o=>o.f===a.f&&(HED[a.mes]||['bekle']).includes(o.tip)&&Math.abs(o.cx-a.x)<60);if(l.length){a.hd=null;yolla(a,sec(l))}}a.bn='Boşta, talep bekliyor';return true}
-  e.kim='npc';e.kn=a.ad;e.bo=a.bot;a.gi=e.id;a.gs=0;a.gd=0;a.hd=null;a.zp='tel';a.bt=1.1;a.soz='Talebi aldım, geliyorum.';a.st=2.6;if(fl0(a.mes))gunluk(a.ad+', '+isAd(e)+' talebini üstlendi');return true}
+  e.kim='npc';e.kn=a.ad;e.bo=a.bot;a.gi=e.id;a.gs=0;a.gd=0;a.hd=null;a.zp='tel';a.bt=1.1;a.soz='Talebi aldım, geliyorum.';a.st=2.6;if(G.mod==='personel'&&G.kart&&K.mes===e.m&&benimAlan(e))gunluk(a.ad+', '+isAd(e)+' talebini üstlendi');return true}
  const L=adimlar(t),q=L[a.gs];a.bn=isAd(t);if(t.s<-90||!q||!q[0]){botBirak(a);a.bt=2;return true}const h=q[0],c=q[1];
  if(!a.gd){if(a.hd&&(a.hd===h||h.px!==undefined&&a.hd.px===h.px&&a.hd.pz===h.pz)&&a.f===h.f){a.gd=1;a.hd=null}else{if(t.v&&t.tip!=='ilac'&&!a.ar&&(t.v!=='golf'||a.f===1))a.ar=t.v==='bisiklet'&&a.bot%2?'ayakta':t.v==='araba'?'sedye':t.v;if(a.ar==='golf')a.y=a.y;yolla(a,h);return true}}
  if(a.gd===1){const v=c==='helAl'?D.hel:c==='ambAl'?D.amb:null;if(v&&v.d!==2){if(v.d===1){a.bt=.6;return true}botBirak(a);return true}
@@ -190,7 +191,7 @@ const kamY=new THREE.Vector3(0,0,1);let fov0=0,fovK=0;
 function rigGor(r,a,dt){const m=r.r.m;if(!m)return dt;const cx=a.x-kam.position.x,cz=a.z-kam.position.z,cd=Math.hypot(cx,cz),v=cd<3||!!AY.o||(cx*kamY.x+cz*kamY.z)>cd*.3;m.visible=v;m.castShadow=cd<9;if(!v){r.r.ilk=1;r.bk=0;return 0}if(cd>13){r.bk=(r.bk||0)+dt;r.sy=(r.sy|0)+1;if(r.sy&1)return 0;const d=r.bk;r.bk=0;return d}r.bk=0;return dt}
 /* kapısı kapalı, uzaktaki odanın içi çizilmez */
 function icGor(q,o){if(q===o||q.u<6)return true;if(q.kp)return(q.ka[0]>.01||q.ka[1]>.01)&&q.u<26||q.kt==='c'&&q.u<20;if(q.ak)return q.aac>.01;return q.u<20}
-function hizAdim(dt,hiz){if(!hizAdim.b&&benRig&&G.mod!=='izle'){hizAdim.b=1;try{giyOzel(benRig,G.mod==='personel'?K.mes:8,K.gor=gorTemiz(K.gor))}catch(e){}}kam.getWorldDirection(kamY);kamY.y=0;if(kamY.lengthSq()<1e-4)kamY.set(Math.sin(G.y),0,Math.cos(G.y));else kamY.normalize();aynaSec();
+function hizAdim(dt,hiz){if((gir.bx||gir.by)&&!pano)bakis(gir.bx*dt*470,gir.by*dt*240,.0052);if(!hizAdim.b&&benRig&&G.mod!=='izle'){hizAdim.b=1;try{giyOzel(benRig,G.mod==='personel'?K.mes:8,K.gor=gorTemiz(K.gor))}catch(e){}}kam.getWorldDirection(kamY);kamY.y=0;if(kamY.lengthSq()<1e-4)kamY.set(Math.sin(G.y),0,Math.cos(G.y));else kamY.normalize();aynaSec();
  /* koşarken görüş açısı hafif genişler */
  fovK+=((G.ks&&hiz>4.4?1:0)-fovK)*Math.min(1,dt*4);{const hd=(kam.fv||kam.fov)+fovK*7;if(Math.abs(kam.fov-hd)>.02){kam.fov=hd;kam.updateProjectionMatrix()}}
  if(gir.kos&&G.en<=1.5&&!sur()){gir.kos=0;$('kos').classList.remove('on');msj('Nefesin tükendi. Biraz yürü, enerjin dolsun')}}
@@ -223,3 +224,7 @@ asansorGit=function*(f){const o=odaBul(G.f,G.x,G.z),b=o.b,zi=G.ar?3.35:4.3;o.aci
  if(G.ar){e.classList.remove('kab');e.style.opacity=0;yield*tw(.25,k=>e.style.opacity=k);const r2=LP(q,0,5.45);G.x=r2[0];G.z=r2[1];G.y=G.a=q.a+Math.PI;q.acik=1;yield*tw(.3,k=>e.style.opacity=1-k)}
  else{e.hidden=true;yield*tw(.8,k=>{G.y=q.a+Math.PI*k});q.acik=1}
  e.hidden=true;e.classList.remove('kab');e.style.opacity=0;yield*bekle(.6);const s=LP(q,0,G.ar?3.6:1.8);yield*yuru(s[0],s[1],q.a+Math.PI,0,1.1);setTimeout(()=>q.acik=0,3500);msj(KAT[f])};
+
+/* menü: çalışma alanı */
+{const cm1=CIZ.menu;CIZ.menu=p=>{let s=cm1(p);if(G.mod==='personel'&&K.mes<4)s=s.replace(/(<button data-a="ay:ef")/,dug('ay:alan','Çalışma alanı',ALANA[alanim()],ALAN[alanim()])+'$1');return s};
+ const ay1=ISLEM.ay;ISLEM.ay=k=>{if(k==='alan'){K.alan=((K.alan|0)+1)%6;kaydet();msj('Çalışma alanın: '+ALAN[alanim()],'iyi');return pciz()}ay1(k)}}
