@@ -1,1 +1,1 @@
-window.SURUM=52;window.NOTLAR=["Sağdaki bakış çubuğu kaldırıldı. Yerine dört büyük düğme geldi: Koş, Yol verin, Oto yürü, Çek", "Bakmak için ekranın boş yerini sürüklemen yeterli"];
+window.SURUM=53;window.NOTLAR=["Tokat: Seslen menüsünden ya da konuşurken istediğin kişiye tokat atabilirsin", "Tokat attığın kişi seni şikayet eder, anında 500 ₺ ceza kesilir. Protokol heyetine atarsan 2.000 ₺"];
