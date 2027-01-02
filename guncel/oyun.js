@@ -361,7 +361,7 @@ const gorur=(x,z)=>{const d=Math.hypot(x-G.x,z-G.z),n=Math.ceil(d*2);for(let i=1
 /* ---------- ekran ---------- */
 let genI=0;function boyut(){const w=innerWidth,h=innerHeight;cizer.setPixelRatio(Math.min(devicePixelRatio||1,[1,1.75,1.5][K.gk]));cizer.setSize(w,h,false);ppBoyut();kam.aspect=w/h;kam.fov=kis(2*Math.atan(Math.tan(.56)/(w/h))*180/Math.PI,58,84);kam.far=320;kam.updateProjectionMatrix();genI=w}
 addEventListener('resize',boyut);
-function ayarla(){cizer.domElement.style.filter=K.gk===1&&K.ef===0?'contrast(1.06) saturate(1.1) sepia(.04)':'';cizer.shadowMap.enabled=K.gk>0;isikY.castShadow=K.gk>0;sahne.traverse(o=>{if(o.material)for(const m of[].concat(o.material))m.needsUpdate=true});if(!K.ses)try{speechSynthesis.cancel()}catch(e){}rigKur();boyut()}
+function ayarla(){cizer.domElement.style.filter=K.gk===1&&!(K.ef===1)?'contrast(1.06) saturate(1.1) sepia(.04)':'';cizer.shadowMap.enabled=K.gk>0;isikY.castShadow=K.gk>0;sahne.traverse(o=>{if(o.material)for(const m of[].concat(o.material))m.needsUpdate=true});if(!K.ses)try{speechSynthesis.cancel()}catch(e){}rigKur();boyut()}
 let onK='',cT=0;
 function gosterge_(){if(G.mod==='personel'&&!G.kart&&!pano&&!seq&&basla)mesaiBas();const t=odakIs(),q=hedefim();$('saat').textContent=saatS();$('gun').textContent=['Pazartesi','Salı','Çarşamba','Perşembe','Cuma','Cumartesi','Pazar'][(D.g-1)%7]+(P.size?`, ${P.size+1} oyuncu`:'');$('puan').textContent=K.xp;
  if(G.kart){let mx=G.sonNo||0;for(const i of D.isler){if(i.id>(G.sonNo||0)&&i.m===K.mes&&!i.kim)haberVer(i);mx=Math.max(mx,i.id)}G.sonNo=mx}
@@ -429,7 +429,7 @@ function prAdim(dt){if((prT-=dt)<0){prT=.07;if(G.f===CT&&D.hel.d>0&&D.hel.d!==2&
  if(!PRk.m)return;const g=PRk.m.geometry,P_=g.attributes.position.array,C=g.attributes.renk.array,S=g.attributes.boy.array;let v=0;for(let i=0;i<PRN;i++){const q=PRk.l[i];if(q.t<=0){P_[i*3+1]=-999;C[i*4+3]=0;continue}v++;q.t-=dt;q.v[1]-=q.gr*dt;for(let j=0;j<3;j++)P_[i*3+j]=q.p[j]+=q.v[j]*dt;if(q.gr&&q.p[1]<.03){q.p[1]=.03;q.v[1]*=-.35}q.b+=q.bu*dt;const k=Math.max(0,q.t/q.o);C[i*4]=q.c[0];C[i*4+1]=q.c[1];C[i*4+2]=q.c[2];C[i*4+3]=q.c[3]*k;S[i]=q.b}
  PRk.m.visible=v>0;if(v){for(const a of['position','renk','boy'])g.attributes[a].needsUpdate=true;PRk.m.material.uniforms.h.value=cizer.domElement.height*.9}}
 let fpsT=0,fpsN=0;
-function dongu(n){requestAnimationFrame(dongu);const ham=(n-son)/1000||0,dt=Math.min(.05,ham);son=n;if(!basla||document.hidden)return;kare(dt);cizKare();if(K.gk>0&&T>5&&ham<.5){fpsT+=ham;if(++fpsN>=100){if(fpsT/fpsN>.043){if(K.ef!==0)K.ef=0;else K.gk--;kaydet();ayarla();msj('Akıcı olsun diye görüntü kalitesini düşürdüm. Menüden değiştirebilirsin')}fpsT=fpsN=0}}}
+function dongu(n){requestAnimationFrame(dongu);const ham=(n-son)/1000||0,dt=Math.min(.05,ham);son=n;if(!basla||document.hidden)return;kare(dt);cizKare();if(K.gk>0&&T>5&&ham<.5){fpsT+=ham;if(++fpsN>=100){if(fpsT/fpsN>.043){if(K.ef===1||K.ef===undefined&&K.gk>1)K.ef=0;else K.gk--;kaydet();ayarla();msj('Akıcı olsun diye görüntü kalitesini düşürdüm. Menüden değiştirebilirsin')}fpsT=fpsN=0}}}
 
 /* ---------- başlangıç ---------- */
 let secMod='personel',secV=0;
